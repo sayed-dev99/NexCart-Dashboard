@@ -6,6 +6,7 @@ import { FcGoogle } from "react-icons/fc";
 import logoImage from "../assets/logo.png";
 import { loginUser } from "../api/auth";
 import { setAuthToken } from "../api/axios";
+import ForgotPassword from "../components/auth/ForgotPassword";
 
 function Login() {
   const navigate = useNavigate();
@@ -23,6 +24,7 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
 
   // Handle input changes.
   const handleChange = (event) => {
@@ -241,12 +243,13 @@ function Login() {
                   >
                     Password
                   </label>
-                  <a
-                    href="#forgot"
-                    className="text-xs text-(--nc-primary-hover) hover:underline"
+                  <button
+                    type="button"
+                    onClick={() => setShowForgotPassword(true)}
+                    className="text-xs text-(--nc-primary-hover) hover:underline cursor-pointer"
                   >
                     Forgot password?
-                  </a>
+                  </button>
                 </div>
 
                 <div className="mt-2 flex items-center bg-(--nc-input-bg) border border-[#285776] rounded-xl px-4 transition-colors focus-within:border-(--nc-primary)">
@@ -332,6 +335,14 @@ function Login() {
           </div>
         </div>
       </div>
+
+              {showForgotPassword && (
+          <ForgotPassword
+            initialEmail={form.email}
+            onClose={() => setShowForgotPassword(false)}
+          />
+        )}
+
     </div>
   );
 }
