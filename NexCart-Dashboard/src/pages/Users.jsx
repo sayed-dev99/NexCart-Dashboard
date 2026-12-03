@@ -280,6 +280,7 @@ function Users() {
       {isFormOpen && (
         <div className="animate-in fade-in slide-in-from-top-2 duration-300">
           <UserForm
+            key={editingUser?._id ?? editingUser?.id ?? "new-user"}
             user={editingUser}
             onSaved={handleUserSaved}
             onCancel={handleCloseForm}

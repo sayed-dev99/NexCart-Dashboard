@@ -56,19 +56,10 @@ function ProductForm({
     };
   }, [imagePreviews]);
 
-  // Initialize or reset the form when the product changes.
-  useEffect(() => {
-    setForm({
-      ...EMPTY_PRODUCT_FORM,
-      ...(product ? getProductFormValues(product) : {}),
-    });
 
-    setImages([]);
-    setExistingImages(getProductImages(product));
-    setDeletedImages([]);
-    setErrors({});
-    setFormError("");
-  }, [product]);
+  
+
+  
 
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target;

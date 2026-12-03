@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "react-toastify";
 import { createUser, updateUser as updateUserApi } from "../../api/users";
 import { useTheme } from "../../context/useTheme";
@@ -14,30 +14,24 @@ const emptyForm = {
 function UserForm({ user, onSaved, onCancel }) {
   const { isDark } = useTheme();
 
-  const [formData, setFormData] = useState(emptyForm);
+  
+  const [formData, setFormData] = useState(() =>
+    user
+      ? {
+          username: user.username || user.name || "",
+          email: user.email || "",
+          password: "",
+          phone: user.phone || "",
+          role: user.role || "customer",
+        }
+      : { ...emptyForm }
+  );
+
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isEditing = Boolean(user);
-
-  useEffect(() => {
-    if (user) {
-    setFormData({
-      username: user.username || user.name || "",
-      email: user.email || "",
-      password: "",
-      phone: user.phone || "",
-      role: user.role || "customer",
-    });
-    } else {
-      setFormData({ ...emptyForm });
-    }
-
-    setError("");
-    setShowPassword(false);
-    setIsSubmitting(false);
-  }, [user]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;

@@ -123,9 +123,6 @@ function Analytics() {
 
   const fetchAnalytics = useCallback(async () => {
     try {
-      setLoading(true);
-      setError("");
-
       const response = await getAdminDashboard();
 
       const data =
@@ -214,9 +211,19 @@ setDashboardData({
     }
   }, []);
 
-  useEffect(() => {
-    fetchAnalytics();
-  }, [fetchAnalytics]);
+    const handleRefresh = () => {
+      setLoading(true);
+      setError("");
+      fetchAnalytics();
+    };
+
+    useEffect(() => {
+      const timeoutId = setTimeout(() => {
+        fetchAnalytics();
+      }, 0);
+
+      return () => clearTimeout(timeoutId);
+    }, [fetchAnalytics]);   
 
   const dailyRevenue = useMemo(() => {
     return (dashboardData?.dailyRevenue ?? []).map((item) => ({
@@ -291,7 +298,7 @@ setDashboardData({
 
         <button
           type="button"
-          onClick={fetchAnalytics}
+          onClick={handleRefresh}
           className="mt-6 rounded-xl bg-(--nc-primary) px-5 py-3 text-sm font-bold text-white transition hover:brightness-110"
         >
           <i className="fa-solid fa-rotate-right mr-2" />

@@ -138,13 +138,16 @@ function EditProduct() {
   }
 
   return (
-    <ProductForm
-      mode="edit"
-      product={product}
-      onSubmit={handleUpdateProduct}
-      submitting={submitting}
-      submitError={submitError}
-    />
+
+      <ProductForm
+        key={product?._id ?? product?.id ?? productId}
+        mode="edit"
+        product={product}
+        onSubmit={handleUpdateProduct}
+        submitting={submitting}
+        submitError={submitError}
+      />
+
   );
 }
 

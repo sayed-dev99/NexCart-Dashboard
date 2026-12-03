@@ -18,10 +18,7 @@ function Dashboard() {
 
   const fetchDashboard = useCallback(async () => {
     try {
-      setLoading(true);
-      setError("");
-
-      const response = await getAdminDashboard();
+    const response = await getAdminDashboard();
 
       const data =
         response?.dashboard ??
@@ -47,9 +44,19 @@ function Dashboard() {
     }
   }, []);
 
-  useEffect(() => {
-    fetchDashboard();
-  }, [fetchDashboard]);
+    const handleRefresh = () => {
+      setLoading(true);
+      setError("");
+      fetchDashboard();
+    };
+
+    useEffect(() => {
+      const timeoutId = setTimeout(() => {
+        fetchDashboard();
+      }, 0);
+
+      return () => clearTimeout(timeoutId);
+    }, [fetchDashboard]);
 
   if (loading && !dashboardData) {
     return <DashboardSkeleton />;
@@ -72,7 +79,7 @@ function Dashboard() {
 
         <button
           type="button"
-          onClick={fetchDashboard}
+          onClick={handleRefresh}
           disabled={loading}
           className="mt-6 rounded-lg bg-(--nc-primary) px-5 py-2.5 font-semibold text-white transition hover:bg-(--nc-primary-hover) disabled:cursor-not-allowed disabled:opacity-60"
         >
@@ -85,7 +92,7 @@ function Dashboard() {
 
   return (
     <div className="relative space-y-6 p-4 sm:p-6">
-      <DashboardHeader onRefresh={fetchDashboard} />
+      <DashboardHeader onRefresh={handleRefresh} />
 
       <DashboardStats data={dashboardData} />
 
