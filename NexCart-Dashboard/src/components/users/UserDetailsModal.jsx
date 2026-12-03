@@ -458,7 +458,7 @@ function UserDetailsModal({ userId, onClose }) {
 
                             {id && (
                               <Link
-                                to={`/orders/${id}`}
+                                to={`/dashboard/orders/${id}`}
                                 onClick={onClose}
                                 title="View order"
                                 aria-label="View order"

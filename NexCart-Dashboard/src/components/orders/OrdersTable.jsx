@@ -131,7 +131,7 @@ function OrderTotal({ order }) {
 function OrderLink({ id, reference, mobile = false }) {
   return (
     <Link
-      to={`/orders/${id}`}
+      to={`/dashboard/orders/${id}`}
       aria-label={`View order ${reference}`}
       title="View order details"
       className={
@@ -285,7 +285,7 @@ function OrdersTable({ orders = [], onSort, sortBy, sortDir }) {
                 >
                   <td className="px-6 py-5">
                     <Link
-                      to={`/orders/${id}`}
+                      to={`/dashboard/orders/${id}`}
                       className="inline-flex flex-col gap-1"
                     >
                       <span className="text-sm font-extrabold tracking-wide text-(--nc-primary) transition group-hover:underline">
@@ -351,7 +351,7 @@ function OrdersTable({ orders = [], onSort, sortBy, sortDir }) {
                   </p>
 
                   <Link
-                    to={`/orders/${id}`}
+                    to={`/dashboard/orders/${id}`}
                     className="mt-1 inline-block text-sm font-extrabold text-(--nc-primary) hover:underline"
                   >
                     #{reference}
