@@ -68,9 +68,9 @@ function TopProducts({ products = [] }) {
   const topProduct = sortedProducts[0];
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-(--nc-border-color) bg-(--nc-surface) shadow-sm">
+    <section className="overflow-hidden rounded-2xl border border-[#B8C5D3] bg-(--nc-surface) shadow-sm">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-3 border-b border-(--nc-border-color) p-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 border-b border-[#B8C5D3] p-5 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-amber-500" />
