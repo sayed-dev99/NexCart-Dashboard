@@ -1,6 +1,6 @@
 
 /* =========================================================
-   NEXCART —  CYAN
+   NEXCART â€”  CYAN
    Modern SaaS Dashboard Design System
    Primary Cyan + Slate
    Light Mode + Dark Mode
@@ -171,7 +171,7 @@
   color-scheme: dark;
 
   /* Main Background */
-  --nc-page: #0F1729;
+  --nc-page: #141F30;
 
   --nc-page-bg:
     radial-gradient(
@@ -184,7 +184,7 @@
       rgb(0 146 184 / 5%),
       transparent 32%
     ),
-    #0F1729;
+    #141F30;
 
   /* Surfaces */
   --nc-card: #1A2338;
@@ -193,8 +193,8 @@
   --nc-surface-elevated: #2A3550;
 
   /* Navigation */
-  --nc-navbar-bg: rgb(15 23 41 / 95%);
-  --nc-sidebar-bg: #0F1729;
+  --nc-navbar-bg: #0c1525;
+  --nc-sidebar-bg: #1c0808;
   --nc-sidebar-active-bg: rgb(0 184 219 / 13%);
 
   /* Borders */
