@@ -73,15 +73,15 @@ function OrdersFilters({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onReset}
-          disabled={activeFilters === 0}
-          className="group inline-flex items-center gap-2 rounded-xl border border-(--nc-border-color) bg-(--nc-page-bg) px-3.5 py-2.5 text-xs font-bold text-(--nc-text-secondary) transition-all duration-200 hover:border-(--nc-primary)/40 hover:bg-(--nc-primary)/10 hover:text-(--nc-primary) disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <i className="fa-solid fa-rotate-left transition-transform duration-300 group-hover:-rotate-45" />
-          Reset filters
-        </button>
+      <button
+        type="button"
+        onClick={onReset}
+        disabled={activeFilters === 0}
+        className="group inline-flex items-center gap-2 rounded-xl border border-[#94A3B8] bg-(--nc-surface) px-3.5 py-2.5 text-xs font-bold text-(--nc-text-primary) transition-all duration-200 hover:border-(--nc-primary) hover:bg-(--nc-primary)/10 hover:text-(--nc-primary) disabled:cursor-not-allowed disabled:opacity-70"
+      >
+        <i className="fa-solid fa-rotate-left transition-transform duration-300 group-hover:-rotate-45" />
+        Reset filters
+      </button>
       </div>
 
       {/* Filter fields */}
