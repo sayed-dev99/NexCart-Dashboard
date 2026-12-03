@@ -212,6 +212,8 @@ setDashboardData({
   }, []);
 
     const handleRefresh = () => {
+      if (loading) return;
+
       setLoading(true);
       setError("");
       fetchAnalytics();
@@ -277,9 +279,9 @@ setDashboardData({
     };
   }, [dashboardData, dailyRevenue]);
 
-  if (loading) {
-    return <AnalyticsSkeleton />;
-  }
+      if (loading && !dashboardData) {
+        return <AnalyticsSkeleton />;
+      }
 
   if (error) {
     return (
@@ -328,11 +330,18 @@ setDashboardData({
 
         <button
           type="button"
-          onClick={fetchAnalytics}
-          className="inline-flex items-center gap-2 rounded-xl border border-(--nc-border-color) bg-(--nc-surface) px-4 py-3 text-sm font-bold text-(--nc-text-primary) transition hover:border-(--nc-primary) hover:text-(--nc-primary)"
+          onClick={handleRefresh}
+          disabled={loading}
+          aria-busy={loading}
+          className="inline-flex items-center justify-center gap-2 rounded-lg border border-(--nc-border-color) bg-(--nc-surface) px-4 py-2.5 text-sm font-semibold text-(--nc-text-primary) transition hover:bg-(--nc-hover-bg) disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <i className="fa-solid fa-rotate-right" />
-          Refresh data
+          <i
+            className={`fa-solid fa-rotate-right ${
+              loading ? "fa-spin" : ""
+            }`}
+          />
+
+          {loading ? "Refreshing..." : "Refresh Data"}
         </button>
       </div>
 
