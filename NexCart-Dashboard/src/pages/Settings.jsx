@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useTheme } from "../context/ThemeContext";
+import { useTheme } from "../context/useTheme";
 
 function Settings() {
   const { theme, isDark, toggleTheme } = useTheme();

@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import logoImage from "../assets/logo.png";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import ForgotPassword from "../components/auth/ForgotPassword";
 import { useForm } from "react-hook-form";
 

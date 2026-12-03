@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useTheme } from "../../../context/ThemeContext";
-import { useAuth } from "../../../context/AuthContext";
+import { useTheme } from "../../../context/useTheme";
+import { useAuth } from "../../../context/useAuth";
 import { toast } from "react-toastify";
 
 function AdminProfile({ adminName = "Admin" }) {

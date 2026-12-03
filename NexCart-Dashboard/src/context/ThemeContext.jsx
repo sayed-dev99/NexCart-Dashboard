@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect, useState } from "react";
 
-const ThemeContext = createContext(null);
+import { useEffect, useState } from "react";
+import { ThemeContext } from "./useTheme";
 
 const STORAGE_KEY = "nexcart-theme";
 
@@ -37,8 +37,6 @@ export function ThemeProvider({ children }) {
       setSystemTheme(event.matches ? "dark" : "light");
     };
 
-    setSystemTheme(mediaQuery.matches ? "dark" : "light");
-
     mediaQuery.addEventListener("change", handleChange);
 
     return () => {
@@ -55,7 +53,8 @@ export function ThemeProvider({ children }) {
 
   const toggleTheme = () => {
     setTheme((current) => {
-      const currentResolved = current === "system" ? systemTheme : current;
+      const currentResolved =
+        current === "system" ? systemTheme : current;
 
       return currentResolved === "dark" ? "light" : "dark";
     });
@@ -74,14 +73,4 @@ export function ThemeProvider({ children }) {
       {children}
     </ThemeContext.Provider>
   );
-}
-
-export function useTheme() {
-  const context = useContext(ThemeContext);
-
-  if (!context) {
-    throw new Error("useTheme must be used within ThemeProvider");
-  }
-
-  return context;
 }

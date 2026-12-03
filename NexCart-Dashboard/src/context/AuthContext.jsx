@@ -1,11 +1,11 @@
 
 import {
-  createContext,
-  useContext,
   useState,
   useCallback,
   useMemo,
 } from "react";
+
+import { AuthContext } from "./useAuth";
 
 import {
   loginUser,
@@ -17,8 +17,6 @@ import {
   setAuthToken,
   clearAuthSession,
 } from "../api/axios";
-
-const AuthContext = createContext(null);
 
 // Read stored user
 function getStoredUser() {
@@ -198,15 +196,3 @@ export function AuthProvider({ children }) {
   );
 }
 
-// Custom authentication hook
-export function useAuth() {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error(
-      "useAuth must be used within AuthProvider."
-    );
-  }
-
-  return context;
-}

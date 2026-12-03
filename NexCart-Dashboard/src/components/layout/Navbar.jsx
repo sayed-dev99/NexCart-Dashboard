@@ -1,4 +1,4 @@
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import PageHeading from "./navbar/PageHeading";
 import NavbarSearch from "./navbar/NavbarSearch";
 import NavbarNotifications from "./navbar/NavbarNotifications";

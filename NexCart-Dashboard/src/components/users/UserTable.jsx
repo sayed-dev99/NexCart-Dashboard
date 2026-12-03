@@ -1,5 +1,5 @@
 import UserInfo from "./UserInfo";
-import { useTheme } from "../../context/ThemeContext";
+import { useTheme } from "../../context/useTheme";
 
 function UserTable({ users = [], onEdit, onUsersChange }) {
   const { isDark } = useTheme();

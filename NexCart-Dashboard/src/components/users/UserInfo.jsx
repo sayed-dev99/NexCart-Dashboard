@@ -1,5 +1,5 @@
 import UserActions from "../common/UserActions";
-import { useTheme } from "../../context/ThemeContext";
+import { useTheme } from "../../context/useTheme";
 
 function UserInfo({ user, onEdit, onUsersChange, variant = "table" }) {
   const { isDark } = useTheme();
@@ -240,7 +240,7 @@ function UserInfo({ user, onEdit, onUsersChange, variant = "table" }) {
         {verificationStatus}
 
         <div className="flex justify-end">
-          <Actions />
+          {actions}
         </div>
       </div>
     </div>
