@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../../../context/ThemeContext";
-import { setAuthToken } from "../../../api/axios";
+import { useAuth } from "../../../context/AuthContext";
+import { toast } from "react-toastify";
 
 function AdminProfile({ adminName = "Admin" }) {
   const [isOpen, setIsOpen] = useState(false);
   const profileRef = useRef(null);
   const navigate = useNavigate();
   const { isDark } = useTheme();
-
+  const { logout, isLoggingOut } = useAuth();
   useEffect(() => {
     if (!isOpen) return;
 
@@ -28,15 +29,32 @@ function AdminProfile({ adminName = "Admin" }) {
     };
   }, [isOpen]);
 
-  const handleLogout = () => {
-    sessionStorage.removeItem("nexcart-token");
-    sessionStorage.removeItem("nexcart-auth-user");
-    sessionStorage.removeItem("adminName");
 
-    setAuthToken(null);
-    setIsOpen(false);
-    navigate("/login", { replace: true });
+
+
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+
+    try {
+      await logout();
+
+      toast.success("Logged out successfully.");
+
+    } catch (error) {
+      console.error("Logout failed:", error);
+
+      toast.warning(
+        "Signed out locally. Server logout could not be confirmed."
+      );
+
+    } finally {
+      setIsOpen(false);
+      navigate("/login", { replace: true });
+    }
   };
+
+
+
 
   return (
     <div ref={profileRef} className="relative">
@@ -86,15 +104,28 @@ function AdminProfile({ adminName = "Admin" }) {
             </p>
           </div>
 
+
           {/* Logout */}
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-(--nc-text-secondary) transition-colors hover:bg-(--nc-hover-bg) hover:text-rose-500"
+            disabled={isLoggingOut}
+            className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-(--nc-text-secondary) transition-colors hover:bg-(--nc-hover-bg) hover:text-rose-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <i className="fa-solid fa-right-from-bracket" />
-            <span>Logout</span>
+            <i
+              className={
+                isLoggingOut
+                  ? "fa-solid fa-spinner fa-spin"
+                  : "fa-solid fa-right-from-bracket"
+              }
+            />
+
+            <span>
+              {isLoggingOut ? "Logging out..." : "Logout"}
+            </span>
           </button>
+
+
         </div>
       )}
     </div>

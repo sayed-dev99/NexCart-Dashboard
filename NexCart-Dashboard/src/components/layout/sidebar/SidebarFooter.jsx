@@ -1,40 +1,30 @@
-
-import { useState } from "react";
+import { useAuth } from "../../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
-import { logout } from "../../../api/auth";
-import { setAuthToken } from "../../../api/axios";
+
+
+
 
 function SidebarFooter() {
   const navigate = useNavigate();
 
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-
-  // Get current administrator information
-  let adminUser;
-
-  try {
-    adminUser = JSON.parse(
-      sessionStorage.getItem("nexcart-auth-user") || "null"
-    );
-  } catch {
-    adminUser = null;
-  }
+  const {
+    user,
+    logout,
+    isLoggingOut,
+  } = useAuth();
 
   const adminName =
-    adminUser?.username ||
-    adminUser?.name ||
-    sessionStorage.getItem("adminName") ||
+    user?.username ||
+    user?.email ||
     "Admin";
 
-  const adminEmail = adminUser?.email || "";
+  const adminEmail = user?.email || "";
 
-  // Logout
+  // Logout using AuthContext
   const handleLogout = async () => {
     if (isLoggingOut) return;
-
-    setIsLoggingOut(true);
 
     try {
       await logout();
@@ -49,14 +39,6 @@ function SidebarFooter() {
       );
 
     } finally {
-      setAuthToken(null);
-
-      sessionStorage.removeItem("nexcart-token");
-      sessionStorage.removeItem("nexcart-auth-user");
-      sessionStorage.removeItem("adminName");
-
-      setIsLoggingOut(false);
-
       navigate("/login", { replace: true });
     }
   };

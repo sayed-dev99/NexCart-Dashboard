@@ -1,3 +1,5 @@
+import { useAuth } from "../context/AuthContext";
+
 import { Routes, Route, Navigate } from "react-router-dom";
 
 // Layout
@@ -22,23 +24,13 @@ import NotFound from "../pages/NotFound";
 import LoadingPage from "../pages/LoadingPage";
 import Wishlists from "../pages/Wishlists";
 
-// Check authentication for public route redirects.
-const isAuthenticated = () => {
-  const token = sessionStorage.getItem("nexcart-token");
-  const storedUser = sessionStorage.getItem("nexcart-auth-user");
 
-  try {
-    const user = storedUser ? JSON.parse(storedUser) : null;
-
-    return Boolean(token) && user?.role?.toLowerCase() === "admin";
-  } catch {
-    return false;
-  }
-};
 
 // Handle login page.
 function LoginRoute() {
-  if (isAuthenticated()) {
+  const { isAuthenticated } = useAuth();
+
+  if (isAuthenticated) {
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -46,14 +38,15 @@ function LoginRoute() {
 }
 
 function AppRoutes() {
+  const { isAuthenticated } = useAuth();
+
   return (
     <Routes>
       {/* Home */}
       <Route
         path="/"
         element={
-          <Navigate to={isAuthenticated() ? "/dashboard" : "/login"} replace />
-        }
+          <Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />        }
       />
 
       {/* Public route */}
