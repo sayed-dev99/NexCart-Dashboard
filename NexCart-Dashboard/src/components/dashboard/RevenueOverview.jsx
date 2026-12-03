@@ -118,7 +118,6 @@ async function fetchAllOrders(from, to) {
   const collectedOrders = [];
 
   let page = 1;
-  let totalPages = null;
 
   // Prevent accidental endless pagination.
   const maxPages = 100;
@@ -139,7 +138,7 @@ async function fetchAllOrders(from, to) {
 
     collectedOrders.push(...result.orders);
 
-    totalPages = result.totalPages;
+    const totalPages = result.totalPages;
 
     if (totalPages !== null) {
       if (page >= totalPages) break;
@@ -271,7 +270,7 @@ function RevenueTooltip({ active, payload, label }) {
 // Revenue component
 // --------------------------------------------------
 
-function RevenueOverview({ revenue }) {
+function RevenueOverview() {
   const initialRange = getDateRange(7);
 
   const [period, setPeriod] = useState("7");
@@ -279,40 +278,58 @@ function RevenueOverview({ revenue }) {
   const [customFrom, setCustomFrom] = useState(initialRange.from);
   const [customTo, setCustomTo] = useState(initialRange.to);
 
-  const [chartData, setChartData] = useState([]);
-  const [previousRevenue, setPreviousRevenue] = useState(0);
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
-  const [hasLoaded, setHasLoaded] = useState(false);
+
+
+  const [revenueResult, setRevenueResult] = useState(null);
 
   const selectedRange = useMemo(() => {
     if (period === "custom") {
-      return { from: customFrom, to: customTo };
+      return {
+        from: customFrom,
+        to: customTo,
+      };
     }
 
     return getDateRange(Number(period));
   }, [period, customFrom, customTo]);
 
-  useEffect(() => {
-    if (!selectedRange.from || !selectedRange.to) return;
+  const rangeError =
+    !selectedRange.from || !selectedRange.to
+      ? "Please select a start and end date."
+      : selectedRange.from > selectedRange.to
+        ? "Start date cannot be after end date."
+        : "";
 
-    if (selectedRange.from > selectedRange.to) {
-      setError("Start date cannot be after end date.");
-      setLoading(false);
-      return;
-    }
+  const currentResult =
+    revenueResult?.range === selectedRange
+      ? revenueResult
+      : null;
+
+  const loading = !rangeError && !currentResult;
+
+  const error =
+    rangeError || currentResult?.error || "";
+
+  const chartData = useMemo(
+    () => currentResult?.chartData ?? [],
+    [currentResult],
+  );
+
+  const previousRevenue =
+    currentResult?.previousRevenue ?? 0;
+
+  const hasLoaded =
+    Boolean(currentResult) && !error;
+
+  useEffect(() => {
+    if (rangeError) return;
 
     let cancelled = false;
 
     async function loadRevenue() {
-      setLoading(true);
-      setError("");
-
       try {
-        console.log("Loading revenue for:", selectedRange);
-
         const currentOrders = await fetchAllOrders(
           selectedRange.from,
           selectedRange.to,
@@ -320,15 +337,11 @@ function RevenueOverview({ revenue }) {
 
         if (cancelled) return;
 
-        console.log("Current period orders:", currentOrders);
-
         const dailyData = buildDailyRevenue(
           currentOrders,
           selectedRange.from,
           selectedRange.to,
         );
-
-        setChartData(dailyData);
 
         const previousRange = getPreviousRange(
           selectedRange.from,
@@ -343,28 +356,32 @@ function RevenueOverview({ revenue }) {
         if (cancelled) return;
 
         const previousTotal = previousOrders.reduce(
-          (total, order) => {
-            return total + (calculateOrderRevenue(order) ?? 0);
-          },
+          (total, order) =>
+            total + (calculateOrderRevenue(order) ?? 0),
           0,
         );
 
-        setPreviousRevenue(previousTotal);
-        setHasLoaded(true);
+        setRevenueResult({
+          range: selectedRange,
+          chartData: dailyData,
+          previousRevenue: previousTotal,
+          error: "",
+        });
+
       } catch (err) {
         if (cancelled) return;
 
         console.error("Revenue loading error:", err);
 
-        setError(
-          err.response?.data?.message ||
+        setRevenueResult({
+          range: selectedRange,
+          chartData: [],
+          previousRevenue: 0,
+          error:
+            err.response?.data?.message ||
             err.message ||
             "Unable to load revenue data.",
-        );
-
-        setChartData([]);
-      } finally {
-        if (!cancelled) setLoading(false);
+        });
       }
     }
 
@@ -373,7 +390,14 @@ function RevenueOverview({ revenue }) {
     return () => {
       cancelled = true;
     };
-  }, [selectedRange.from, selectedRange.to]);
+  }, [selectedRange, rangeError]);
+
+
+
+  
+
+
+
 
   const totalRevenue = useMemo(
     () =>
@@ -396,7 +420,6 @@ function RevenueOverview({ revenue }) {
 
   const isPositive = growth === null || growth >= 0;
 
-  const summaryGrowth = Number(revenue?.growthPercent ?? 0);
 
   return (
     <section className="overflow-hidden rounded-xl border border-(--nc-border-color) bg-(--nc-surface) p-5 shadow-sm sm:p-6">
