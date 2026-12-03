@@ -103,31 +103,47 @@ const [viewMode, setViewMode] = useState("grid");
     return () => clearTimeout(timer);
   }, [search]);
 
-  // Load category/subcategory options from real products
-  useEffect(() => {
-    let isMounted = true;
 
-    const loadFacets = async () => {
-      try {
-        const response = await getProducts({
-          page: 1,
-          limit: 100,
-        });
+// Load category/subcategory options from real products
+useEffect(() => {
+  let isMounted = true;
 
-        if (!isMounted) return;
+  const loadFacets = async () => {
+    try {
+      const response = await getProducts({
+        page: 1,
+        limit: 100,
+      });
 
-        setFacetProducts(extractProducts(response));
-      } catch (err) {
-        console.error("Failed to load product categories:", err);
-      }
-    };
+      if (!isMounted) return;
 
-    loadFacets();
+      setFacetProducts(extractProducts(response));
 
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+    } catch (err) {
+      if (!isMounted) return;
+
+      toast.error(
+        `Unable to load product categories and brands: ${getErrorMessage(err)}`,
+        {
+          toastId: "product-filters-error",
+          autoClose: 5000,
+        }
+      );
+    }
+  };
+
+  loadFacets();
+
+  return () => {
+    isMounted = false;
+  };
+}, [refreshKey]);
+
+
+
+
+
+
 
   // Load products using the documented search endpoint
   useEffect(() => {
