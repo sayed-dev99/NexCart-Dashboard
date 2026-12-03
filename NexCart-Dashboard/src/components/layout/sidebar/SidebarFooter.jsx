@@ -48,7 +48,7 @@ function SidebarFooter() {
 
       {/* Dashboard Status Card */}
 
-      <div className="rounded-xl border border-(--nc-border-color) bg-(--nc-surface) p-3">
+      <div className="rounded-xl border border-[#94A3B8] bg-(--nc-surface) p-3">
 
         <div className="flex items-center justify-between gap-2">
 
@@ -76,7 +76,7 @@ function SidebarFooter() {
 
       {/* Administrator Profile */}
 
-      <div className="mt-3 overflow-hidden rounded-xl border border-(--nc-border-strong) bg-(--nc-surface)">
+      <div className="mt-3 overflow-hidden rounded-xl border border-[#94A3B8] bg-(--nc-surface)">
 
         <div className="flex items-center gap-3 p-3">
 
@@ -115,7 +115,7 @@ function SidebarFooter() {
 
         {/* Divider */}
 
-        <div className="mx-3 border-t border-(--nc-border-strong)" />
+        <div className="mx-3 border-t border-[#94A3B8]" />
 
         {/* Logout Button */}
 
