@@ -1,3 +1,5 @@
+
+import { lazy, Suspense } from "react";
 import { useAuth } from "../context/useAuth";
 
 import { Routes, Route, Navigate } from "react-router-dom";
@@ -8,25 +10,25 @@ import AdminLayout from "../components/layout/AdminLayout";
 // Authentication
 import ProtectedRoute from "../components/auth/ProtectedRoute";
 
-// Pages
-import Dashboard from "../pages/Dashboard";
-import Users from "../pages/Users";
-import Products from "../pages/Products";
-import AddProduct from "../pages/AddProduct";
-import EditProduct from "../pages/EditProduct";
-import Orders from "../pages/Orders";
-import OrderDetails from "../pages/OrderDetails";
-import Carts from "../pages/Carts";
-import Analytics from "../pages/Analytics";
-import Settings from "../pages/Settings";
-import Login from "../pages/Login";
-import NotFound from "../pages/NotFound";
+// Loading Page
 import LoadingPage from "../pages/LoadingPage";
-import Wishlists from "../pages/Wishlists";
 
+// Lazy Loaded Pages
+const Dashboard = lazy(() => import("../pages/Dashboard"));
+const Users = lazy(() => import("../pages/Users"));
+const Products = lazy(() => import("../pages/Products"));
+const AddProduct = lazy(() => import("../pages/AddProduct"));
+const EditProduct = lazy(() => import("../pages/EditProduct"));
+const Orders = lazy(() => import("../pages/Orders"));
+const OrderDetails = lazy(() => import("../pages/OrderDetails"));
+const Carts = lazy(() => import("../pages/Carts"));
+const Analytics = lazy(() => import("../pages/Analytics"));
+const Settings = lazy(() => import("../pages/Settings"));
+const Login = lazy(() => import("../pages/Login"));
+const NotFound = lazy(() => import("../pages/NotFound"));
+const Wishlists = lazy(() => import("../pages/Wishlists"));
 
-
-// Handle login page.
+// Handle login page
 function LoginRoute() {
   const { isAuthenticated } = useAuth();
 
@@ -41,73 +43,98 @@ function AppRoutes() {
   const { isAuthenticated } = useAuth();
 
   return (
-    <Routes>
-      {/* Home */}
-      <Route
-        path="/"
-        element={
-          <Navigate
-            to={isAuthenticated ? "/dashboard" : "/login"}
-            replace
-          />
-        }
-      />
+    <Suspense fallback={<LoadingPage />}>
+      <Routes>
 
-      {/* Public route */}
-      <Route path="/login" element={<LoginRoute />} />
+        {/* Home */}
+        <Route
+          path="/"
+          element={
+            <Navigate
+              to={isAuthenticated ? "/dashboard" : "/login"}
+              replace
+            />
+          }
+        />
 
-      {/* Protected admin routes */}
-      <Route element={<ProtectedRoute />}>
-        <Route path="/loading" element={<LoadingPage />} />
+        {/* Public route */}
+        <Route path="/login" element={<LoginRoute />} />
 
-        {/* Admin layout */}
-        <Route element={<AdminLayout />}>
-          <Route path="/dashboard" element={<Dashboard />} />
+        {/* Protected admin routes */}
+        <Route element={<ProtectedRoute />}>
 
+          <Route path="/loading" element={<LoadingPage />} />
 
+          {/* Admin layout */}
+          <Route element={<AdminLayout />}>
 
+            <Route
+              path="/dashboard"
+              element={<Dashboard />}
+            />
 
+            {/* Store management */}
 
-          {/* Store management */}
+            <Route
+              path="/dashboard/users"
+              element={<Users />}
+            />
 
-          <Route path="/dashboard/users" element={<Users />} />
+            <Route
+              path="/dashboard/products"
+              element={<Products />}
+            />
 
-          <Route path="/dashboard/products" element={<Products />} />
+            <Route
+              path="/dashboard/products/new"
+              element={<AddProduct />}
+            />
 
-          <Route
-            path="/dashboard/products/new"
-            element={<AddProduct />}
-          />
+            <Route
+              path="/dashboard/products/:productId/edit"
+              element={<EditProduct />}
+            />
 
-          <Route
-            path="/dashboard/products/:productId/edit"
-            element={<EditProduct />}
-          />
+            <Route
+              path="/dashboard/orders"
+              element={<Orders />}
+            />
 
-          <Route path="/dashboard/orders" element={<Orders />} />
+            <Route
+              path="/dashboard/orders/:orderId"
+              element={<OrderDetails />}
+            />
 
-          <Route
-            path="/dashboard/orders/:orderId"
-            element={<OrderDetails />}
-          />
+            <Route
+              path="/dashboard/carts"
+              element={<Carts />}
+            />
 
-          <Route path="/dashboard/carts" element={<Carts />} />
+            <Route
+              path="/dashboard/wishlists"
+              element={<Wishlists />}
+            />
 
-          <Route path="/dashboard/wishlists" element={<Wishlists />} />
+            {/* Insights and preferences */}
 
-          {/* Insights and preferences */}
+            <Route
+              path="/dashboard/analytics"
+              element={<Analytics />}
+            />
 
-          <Route path="/dashboard/analytics" element={<Analytics />} />
+            <Route
+              path="/dashboard/settings"
+              element={<Settings />}
+            />
 
-          <Route path="/dashboard/settings" element={<Settings />} />
-
-
+          </Route>
         </Route>
-      </Route>
 
-      {/* 404 */}
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+        {/* 404 */}
+        <Route path="*" element={<NotFound />} />
+
+      </Routes>
+    </Suspense>
   );
 }
 
