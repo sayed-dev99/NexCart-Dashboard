@@ -29,6 +29,37 @@ function getErrorMessage(error) {
   );
 }
 
+
+  // Category and Subcategory Options
+  const categoryOptions = {
+    electronics: [
+      "phones",
+      "headphones",
+      "computer accessories",
+      "laptops",
+      "tablets",
+      "smart watches",
+      "cameras",
+      "gaming accessories",
+    ],
+
+
+    home: [
+      "furniture",
+      "kitchen",
+      "home decor",
+    ],
+
+
+    sports: [
+      "fitness",
+      "sportswear",
+      "sports equipment",
+    ],
+  };
+
+
+  
 function Products() {
   const [products, setProducts] = useState([]);
   const [facetProducts, setFacetProducts] = useState([]);
@@ -168,33 +199,7 @@ const [viewMode, setViewMode] = useState("grid");
 
   // Categories from real API products
 
-  // Category and Subcategory Options
-  const categoryOptions = {
-    electronics: [
-      "phones",
-      "headphones",
-      "computer accessories",
-      "laptops",
-      "tablets",
-      "smart watches",
-      "cameras",
-      "gaming accessories",
-    ],
 
-
-    home: [
-      "furniture",
-      "kitchen",
-      "home decor",
-    ],
-
-
-    sports: [
-      "fitness",
-      "sportswear",
-      "sports equipment",
-    ],
-  };
 
   // Categories
   const categories = useMemo(() => {

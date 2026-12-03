@@ -333,7 +333,7 @@ function Carts() {
   const [error, setError] = useState("");
 
   const fetchCarts = useCallback(
-    async (pageToLoad = page) => {
+    async (pageToLoad = 1) => {
       try {
         setLoading(true);
         setError("");
@@ -362,12 +362,16 @@ function Carts() {
         setLoading(false);
       }
     },
-    [page],
+    [],
   );
 
   useEffect(() => {
-    fetchCarts(1);
-  }, []);
+    const timeoutId = setTimeout(() => {
+      fetchCarts(1);
+    }, 0);
+
+  return () => clearTimeout(timeoutId);
+}, [fetchCarts]);
 
   const analytics = useMemo(() => {
     const items = carts.reduce((sum, cart) => sum + getItemCount(cart), 0);

@@ -191,11 +191,9 @@ function Users() {
     Math.ceil(filteredUsers.length / USERS_PER_PAGE),
   );
 
-  useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(totalPages);
-    }
-  }, [currentPage, totalPages]);
+  if (currentPage > totalPages) {
+    setCurrentPage(totalPages);
+  }
 
   const startIndex = (currentPage - 1) * USERS_PER_PAGE;
 
