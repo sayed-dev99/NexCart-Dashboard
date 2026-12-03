@@ -315,7 +315,7 @@ setDashboardData({
       {/* Page header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-(--nc-primary)">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#0891B2]">
             Business intelligence
           </p>
 

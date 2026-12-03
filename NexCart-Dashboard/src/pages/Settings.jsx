@@ -27,8 +27,8 @@ function Settings() {
     <div className="mx-auto max-w-6xl space-y-7 p-4 sm:p-6 lg:p-8">
       {/* Page Header */}
       <header>
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-(--nc-primary)">
-          <span className="h-2 w-2 rounded-full bg-(--nc-primary)" />
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#036B85]">
+          <span className="h-2 w-2 rounded-full bg-[#036B85]" />
           Preferences
         </div>
 
