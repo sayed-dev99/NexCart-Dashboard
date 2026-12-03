@@ -43,6 +43,7 @@ function Products() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [category, setCategory] = useState("");
   const [subcategory, setSubcategory] = useState("");
+  const [brand, setBrand] = useState("");
   const [sort, setSort] = useState("newest");
 
   // Pagination
@@ -120,6 +121,11 @@ function Products() {
           params.subcategory = subcategory;
         }
 
+        if (brand) {
+        params.brand = brand;
+        }
+
+
         // "newest" is the UI default, so omit sort and
         // allow the API's default ordering.
         if (sort !== "newest") {
@@ -154,7 +160,7 @@ function Products() {
     return () => {
       isMounted = false;
     };
-  }, [page, debouncedSearch, category, subcategory, sort, refreshKey]);
+  }, [page, debouncedSearch, category, subcategory, brand, sort, refreshKey]);
 
   // Categories from real API products
   const categories = useMemo(() => {
@@ -176,6 +182,19 @@ function Products() {
 
     return [...new Set(values)].sort((a, b) => a.localeCompare(b));
   }, [facetProducts, category]);
+
+
+  // Brands from real API products
+const brands = useMemo(() => {
+  const values = facetProducts
+    .map((product) => getProductLabel(product.brand))
+    .filter((value) => value !== "Uncategorized");
+
+  return [...new Set(values)].sort((a, b) =>
+    a.localeCompare(b)
+  );
+}, [facetProducts]);
+
 
   // Statistics from the current API result
   const stats = useMemo(() => {
@@ -208,14 +227,22 @@ function Products() {
     setPage(1);
   };
 
-  const handleResetFilters = () => {
-    setSearch("");
-    setDebouncedSearch("");
-    setCategory("");
-    setSubcategory("");
-    setSort("newest");
-    setPage(1);
+  const handleBrandChange = (value) => {
+  setBrand(value);
+  setPage(1);
   };
+
+
+
+const handleResetFilters = () => {
+  setSearch("");
+  setDebouncedSearch("");
+  setCategory("");
+  setSubcategory("");
+  setBrand("");
+  setSort("newest");
+  setPage(1);
+};
 
   // Delete product
   const handleDeleteProduct = useCallback(async (product) => {
@@ -298,12 +325,15 @@ function Products() {
         search={search}
         category={category}
         subcategory={subcategory}
+        brand={brand}
         sort={sort}
         categories={categories}
         subcategories={subcategories}
+        brands={brands}
         onSearchChange={setSearch}
         onCategoryChange={handleCategoryChange}
         onSubcategoryChange={handleSubcategoryChange}
+        onBrandChange={handleBrandChange}
         onSortChange={handleSortChange}
         onReset={handleResetFilters}
       />
