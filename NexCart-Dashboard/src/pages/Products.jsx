@@ -181,12 +181,6 @@ const [viewMode, setViewMode] = useState("grid");
       "gaming accessories",
     ],
 
-    fashion: [
-      "men",
-      "women",
-      "shoes",
-      "accessories",
-    ],
 
     home: [
       "furniture",
@@ -194,11 +188,6 @@ const [viewMode, setViewMode] = useState("grid");
       "home decor",
     ],
 
-    beauty: [
-      "skincare",
-      "haircare",
-      "fragrances",
-    ],
 
     sports: [
       "fitness",
@@ -508,6 +497,7 @@ const handleResetFilters = () => {
             <ProductGrid
               products={products}
               onDelete={handleDeleteProduct}
+              deletingId={deletingId}
             />
           ) : (
             <ProductTable
@@ -543,3 +533,4 @@ const handleResetFilters = () => {
 }
 
 export default Products;
+

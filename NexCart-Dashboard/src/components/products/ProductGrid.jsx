@@ -1,6 +1,12 @@
-import ProductCard from "./ProductCard";
 
-function ProductGrid({ products = [], onDelete = () => {} }) {
+import ProductCard from "./ProductCard";
+import { getProductId } from "../../utils/productHelpers";
+
+function ProductGrid({
+  products = [],
+  onDelete = () => {},
+  deletingId = null,
+}) {
   const safeProducts = Array.isArray(products) ? products : [];
 
   if (safeProducts.length === 0) {
@@ -26,11 +32,20 @@ function ProductGrid({ products = [], onDelete = () => {} }) {
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
       {safeProducts.map((product, index) => (
         <div
-          key={product?._id || product?.id || product?.productId || index}
+          key={getProductId(product) || index}
           className="animate-[fadeIn_0.35s_ease-out_both]"
-          style={{ animationDelay: `${Math.min(index * 50, 300)}ms` }}
+          style={{
+            animationDelay: `${Math.min(index * 50, 300)}ms`,
+          }}
         >
-          <ProductCard product={product} onDelete={onDelete} />
+          <ProductCard
+            product={product}
+            onDelete={onDelete}
+            deleting={
+              deletingId !== null &&
+              deletingId === getProductId(product)
+            }
+          />
         </div>
       ))}
     </div>
