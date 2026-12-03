@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { getProducts, searchProducts, deleteProduct } from "../api/products";
+import DeleteProductModal from "../components/products/DeleteProductModal";
+import { toast } from "react-toastify";
 
 import ProductStats from "../components/products/ProductStats";
 import ProductToolbar from "../components/products/ProductToolbar";
@@ -30,12 +32,14 @@ function getErrorMessage(error) {
 function Products() {
   const [products, setProducts] = useState([]);
   const [facetProducts, setFacetProducts] = useState([]);
+  
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState("");
+const [actionMessage, setActionMessage] = useState("");
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [actionMessage, setActionMessage] = useState("");
-  const [deletingId, setDeletingId] = useState(null);
-  const [viewMode, setViewMode] = useState("grid");
+const [deletingId, setDeletingId] = useState(null);
+const [productToDelete, setProductToDelete] = useState(null);
+const [viewMode, setViewMode] = useState("grid");
 
 
   // Filters
@@ -299,20 +303,24 @@ const handleResetFilters = () => {
   setPage(1);
 };
 
-  // Delete product
-  const handleDeleteProduct = useCallback(async (product) => {
+
+  // Open Delete Confirmation Modal
+  const handleDeleteProduct = (product) => {
     const productId = getProductId(product);
 
     if (!productId) {
-      setError("This product does not have a valid ID.");
+      toast.error("This product does not have a valid ID.");
       return;
     }
 
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${product.name || "this product"}"? This action cannot be undone.`,
-    );
+    setProductToDelete(product);
+  };
 
-    if (!confirmed) return;
+  // Confirm and Delete Product
+  const confirmDeleteProduct = async () => {
+    if (!productToDelete || deletingId) return;
+
+    const productId = getProductId(productToDelete);
 
     try {
       setDeletingId(productId);
@@ -321,17 +329,28 @@ const handleResetFilters = () => {
 
       await deleteProduct(productId);
 
-      setActionMessage("Product deleted successfully.");
+      toast.success("Product deleted successfully.");
 
-      // Refresh current list and statistics
+      // Close the confirmation modal
+      setProductToDelete(null);
+
+      // Refresh product list
       setRefreshKey((previous) => previous + 1);
+
     } catch (err) {
       console.error("Delete product error:", err);
+
       setError(getErrorMessage(err));
+      toast.error(getErrorMessage(err));
+
     } finally {
       setDeletingId(null);
     }
-  }, []);
+  };
+
+
+    
+
 
   // Loading state
   if (loading && products.length === 0) {
@@ -507,6 +526,18 @@ const handleResetFilters = () => {
           />
         </>
       )}
+
+      {/* Delete Product Confirmation Modal */}
+
+      {productToDelete && (
+        <DeleteProductModal
+          product={productToDelete}
+          loading={Boolean(deletingId)}
+          onCancel={() => setProductToDelete(null)}
+          onConfirm={confirmDeleteProduct}
+        />
+      )}
+
     </div>
   );
 }
