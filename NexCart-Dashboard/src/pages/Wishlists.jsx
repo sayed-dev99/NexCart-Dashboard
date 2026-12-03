@@ -71,7 +71,7 @@ function TopProductCard({ product, index }) {
 
   return (
     <div className="flex items-center gap-4 rounded-xl border border-(--nc-border-color) bg-(--nc-page-bg) p-3">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-(--nc-gold-soft) text-sm font-bold text-(--nc-primary)">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-(--nc-gold-soft) text-xl font-bold text-(--nc-text-primary)">
         {index + 1}
       </span>
 
@@ -100,7 +100,7 @@ function TopProductCard({ product, index }) {
         </p>
       </div>
 
-      <span className="shrink-0 rounded-lg bg-(--nc-gold-soft) px-3 py-1.5 text-xs font-semibold text-(--nc-primary)">
+      <span className="shrink-0 rounded-lg bg-(--nc-gold-soft) px-3 py-1.5 text-xl font-bold text-(--nc-text-primary)">
         {formatNumber(product.count)}
       </span>
     </div>
@@ -176,8 +176,8 @@ function WishlistCard({ wishlist, index }) {
         className="flex w-full flex-wrap items-center justify-between gap-4 p-4 text-left transition hover:bg-(--nc-hover-bg) sm:p-5"
       >
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-(--nc-gold-soft) text-lg text-(--nc-primary)">
-            ♡
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-(--nc-primary) text-xl text-white">
+            <i className="fa-solid fa-heart" />
           </div>
 
           <div className="min-w-0">
@@ -493,8 +493,8 @@ export default function Wishlists() {
             </div>
 
             <div className="relative">
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-(--nc-text-secondary)">
-                ⌕
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-(--nc-text-primary)">
+                <i className="fa-solid fa-magnifying-glass" />
               </span>
 
               <input
