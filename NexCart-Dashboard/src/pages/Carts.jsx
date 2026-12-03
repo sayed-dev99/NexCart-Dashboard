@@ -119,9 +119,9 @@ function MetricCard({ title, value, description, icon, accent }) {
         </div>
 
         <div
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${accent} bg-opacity-10 text-(--nc-primary)`}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${accent} text-white`}
         >
-          <i className={`${icon} text-lg`} />
+          <i className={`${icon} text-xl`} />
         </div>
       </div>
     </article>
