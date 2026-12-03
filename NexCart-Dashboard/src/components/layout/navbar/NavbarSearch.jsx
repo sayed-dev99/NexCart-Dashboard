@@ -1,20 +1,54 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../../../context/ThemeContext";
 
 const pages = [
-  { name: "Dashboard", keywords: ["dashboard", "home"], path: "/" },
-  { name: "Customers", keywords: ["customers", "users"], path: "/customers" },
-  { name: "Products", keywords: ["products"], path: "/products" },
+  {
+    name: "Dashboard",
+    keywords: ["dashboard", "home"],
+    path: "/dashboard",
+  },
+  {
+    name: "Customers",
+    keywords: ["customers", "users"],
+    path: "/dashboard/users",
+  },
+  {
+    name: "Products",
+    keywords: ["products"],
+    path: "/dashboard/products",
+  },
   {
     name: "Add Product",
     keywords: ["add product", "new product"],
-    path: "/products/new",
+    path: "/dashboard/products/new",
   },
-  { name: "Orders", keywords: ["orders"], path: "/orders" },
-  { name: "Carts", keywords: ["carts", "shopping carts"], path: "/carts" },
-  { name: "Analytics", keywords: ["analytics", "reports"], path: "/analytics" },
-  { name: "Settings", keywords: ["settings"], path: "/settings" },
+  {
+    name: "Orders",
+    keywords: ["orders"],
+    path: "/dashboard/orders",
+  },
+  {
+    name: "Carts",
+    keywords: ["carts", "shopping carts"],
+    path: "/dashboard/carts",
+  },
+  {
+    name: "Wishlists",
+    keywords: ["wishlists", "wishlist", "favorites"],
+    path: "/dashboard/wishlists",
+  },
+  {
+    name: "Analytics",
+    keywords: ["analytics", "reports"],
+    path: "/dashboard/analytics",
+  },
+  {
+    name: "Settings",
+    keywords: ["settings"],
+    path: "/dashboard/settings",
+  },
 ];
 
 function NavbarSearch() {
@@ -45,7 +79,7 @@ function NavbarSearch() {
       className={`hidden h-10 w-48 items-center gap-2 rounded-xl border px-3 transition-all lg:flex xl:w-60 ${
         isDark
           ? "border-slate-700 bg-slate-900/60 focus-within:border-(--nc-primary)"
-          : "border-(border-cyan-400) bg-(--nc-surface) focus-within:border-(--nc-primary)"
+          : "border-cyan-400 bg-(--nc-surface) focus-within:border-(--nc-primary)"
       }`}
     >
       <i className="fa-solid fa-magnifying-glass text-sm text-(--nc-text-secondary)" />
@@ -59,7 +93,11 @@ function NavbarSearch() {
         className="w-full min-w-0 bg-transparent text-sm text-(--nc-text-primary) outline-none placeholder:text-(--nc-text-secondary)"
       />
 
-      <button type="submit" aria-label="Submit search" className="hidden">
+      <button
+        type="submit"
+        aria-label="Submit search"
+        className="hidden"
+      >
         Search
       </button>
     </form>

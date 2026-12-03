@@ -20,33 +20,33 @@ const navigationGroups = [
     items: [
       {
         name: "Customers",
-        path: "/customers",
+        path: "/dashboard/users",
         icon: "fa-solid fa-users",
       },
       {
         name: "Products",
-        path: "/products",
+        path: "/dashboard/products",
         icon: "fa-solid fa-box-open",
         end: true,
       },
       {
         name: "Add Product",
-        path: "/products/new",
+        path: "/dashboard/products/new",
         icon: "fa-solid fa-plus",
       },
       {
         name: "Orders",
-        path: "/orders",
+        path: "/dashboard/orders",
         icon: "fa-solid fa-receipt",
       },
       {
         name: "Carts",
-        path: "/carts",
+        path: "/dashboard/carts",
         icon: "fa-solid fa-cart-shopping",
       },
       {
         name: "Wishlists",
-        path: "/wishlists",
+        path: "/dashboard/wishlists",
         icon: "fa-solid fa-heart",
       },
     ],
@@ -57,12 +57,12 @@ const navigationGroups = [
     items: [
       {
         name: "Analytics",
-        path: "/analytics",
+        path: "/dashboard/analytics",
         icon: "fa-solid fa-chart-line",
       },
       {
         name: "Settings",
-        path: "/settings",
+        path: "/dashboard/settings",
         icon: "fa-solid fa-sliders",
       },
     ],

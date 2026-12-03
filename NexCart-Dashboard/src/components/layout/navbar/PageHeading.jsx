@@ -1,16 +1,18 @@
+
 import { useLocation } from "react-router-dom";
 import { useTheme } from "../../../context/ThemeContext";
 
 const pageTitles = {
   "/": "Dashboard",
   "/dashboard": "Dashboard",
-  "/customers": "Customers",
-  "/products": "Products",
-  "/products/new": "Add Product",
-  "/orders": "Orders",
-  "/carts": "Carts",
-  "/analytics": "Analytics",
-  "/settings": "Settings",
+  "/dashboard/users": "Customers",
+  "/dashboard/products": "Products",
+  "/dashboard/products/new": "Add Product",
+  "/dashboard/orders": "Orders",
+  "/dashboard/carts": "Carts",
+  "/dashboard/wishlists": "Wishlists",
+  "/dashboard/analytics": "Analytics",
+  "/dashboard/settings": "Settings",
 };
 
 function PageHeading({ adminName = "AdminText" }) {
@@ -19,14 +21,15 @@ function PageHeading({ adminName = "AdminText" }) {
 
   const pageTitle =
     pageTitles[pathname] ||
-    (pathname.startsWith("/products/")
+    (pathname.startsWith("/dashboard/products/")
       ? "Edit Product"
-      : pathname.startsWith("/orders/")
+      : pathname.startsWith("/dashboard/orders/")
         ? "Order Details"
         : "Admin");
 
   return (
     <div className="min-w-0 flex-1">
+
       {/* Workspace label */}
       <div className="mb-1 flex items-center gap-2">
         <span className="h-2 w-2 rounded-full bg-(--nc-primary)" />
@@ -49,6 +52,7 @@ function PageHeading({ adminName = "AdminText" }) {
       <p className="mt-1 hidden text-sm text-(--nc-text-secondary) sm:block">
         {pageTitle} · Everything you need to manage your store.
       </p>
+
     </div>
   );
 }

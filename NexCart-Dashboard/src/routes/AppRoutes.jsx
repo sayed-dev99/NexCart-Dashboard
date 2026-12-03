@@ -46,7 +46,11 @@ function AppRoutes() {
       <Route
         path="/"
         element={
-          <Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />        }
+          <Navigate
+            to={isAuthenticated ? "/dashboard" : "/login"}
+            replace
+          />
+        }
       />
 
       {/* Public route */}
@@ -60,22 +64,44 @@ function AppRoutes() {
         <Route element={<AdminLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
 
+
+
+
+
           {/* Store management */}
-          <Route path="/customers" element={<Users />} />
 
-          <Route path="/products" element={<Products />} />
-          <Route path="/products/new" element={<AddProduct />} />
-          <Route path="/products/:productId/edit" element={<EditProduct />} />
+          <Route path="/dashboard/users" element={<Users />} />
 
-          <Route path="/orders" element={<Orders />} />
-          <Route path="/orders/:orderId" element={<OrderDetails />} />
+          <Route path="/dashboard/products" element={<Products />} />
 
-          <Route path="/carts" element={<Carts />} />
-          <Route path="/wishlists" element={<Wishlists />} />
+          <Route
+            path="/dashboard/products/new"
+            element={<AddProduct />}
+          />
+
+          <Route
+            path="/dashboard/products/:productId/edit"
+            element={<EditProduct />}
+          />
+
+          <Route path="/dashboard/orders" element={<Orders />} />
+
+          <Route
+            path="/dashboard/orders/:orderId"
+            element={<OrderDetails />}
+          />
+
+          <Route path="/dashboard/carts" element={<Carts />} />
+
+          <Route path="/dashboard/wishlists" element={<Wishlists />} />
 
           {/* Insights and preferences */}
-          <Route path="/analytics" element={<Analytics />} />
-          <Route path="/settings" element={<Settings />} />
+
+          <Route path="/dashboard/analytics" element={<Analytics />} />
+
+          <Route path="/dashboard/settings" element={<Settings />} />
+
+
         </Route>
       </Route>
 
