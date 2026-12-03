@@ -58,7 +58,7 @@ function StatCard({ title, value, description, icon }) {
           </p>
         </div>
 
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-(--nc-gold-border) bg-(--nc-gold-soft) text-xl text-(--nc-primary)">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-(--nc-primary) text-xl text-white">
           {icon}
         </div>
       </div>
@@ -389,9 +389,16 @@ export default function Wishlists() {
           type="button"
           onClick={loadWishlists}
           disabled={loading}
-          className="rounded-xl border border-(--nc-border-color) px-4 py-2.5 text-sm font-semibold text-(--nc-text-primary) transition hover:border-(--nc-primary) disabled:cursor-not-allowed disabled:opacity-50"
+          aria-busy={loading}
+          className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#94A3B8] bg-(--nc-surface) px-4 py-2.5 text-sm font-semibold text-(--nc-text-primary) transition hover:bg-(--nc-hover-bg) disabled:cursor-not-allowed disabled:opacity-60"
         >
-          ↻ Refresh data
+          <i
+            className={`fa-solid fa-rotate-right ${
+              loading ? "fa-spin" : ""
+            }`}
+          />
+
+          {loading ? "Refreshing..." : "Refresh Data"}
         </button>
       </section>
 
@@ -421,14 +428,14 @@ export default function Wishlists() {
               title="Total Wishlists"
               value={statistics.totalWishlists}
               description="Customer wishlist records"
-              icon="♡"
+              icon={<i className="fa-solid fa-heart" />}
             />
 
             <StatCard
               title="Saved Products"
               value={statistics.totalWishlistProducts}
               description="Total saved product entries"
-              icon="▣"
+              icon={<i className="fa-solid fa-box-open" />}
             />
           </section>
 
