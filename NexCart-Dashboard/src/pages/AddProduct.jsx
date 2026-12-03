@@ -16,8 +16,8 @@ function AddProduct() {
 
       await createProduct(payload);
 
-      navigate("/products", {
-        replace: true,
+      navigate("/dashboard/products", {
+          replace: true,
         state: {
           productCreated: true,
           message: "Product created successfully!",
