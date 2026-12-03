@@ -201,7 +201,7 @@ const [showStatusModal, setShowStatusModal] = useState(false);
             Try again
           </button>
           <button
-            onClick={() => navigate("/orders")}
+            onClick={() => navigate("/dashboard/orders")}
             className="rounded-xl border border-(--nc-border-color) px-4 py-2 text-sm font-semibold text-(--nc-text-primary)"
           >
             Back to orders
@@ -250,7 +250,7 @@ const [showStatusModal, setShowStatusModal] = useState(false);
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div>
           <Link
-            to="/orders"
+            to="/dashboard/orders"
             className="mb-3 inline-flex items-center gap-2 text-xs font-semibold text-(--nc-text-secondary) transition hover:text-(--nc-primary)"
           >
             <i className="fa-solid fa-arrow-left" />

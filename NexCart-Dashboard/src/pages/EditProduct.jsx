@@ -72,7 +72,7 @@ function EditProduct() {
 
       await updateProduct(productId, payload);
 
-      navigate("/products", {
+      navigate("/dashboard/products", {
         replace: true,
         state: {
           productUpdated: true,
@@ -126,7 +126,7 @@ function EditProduct() {
 
             <button
               type="button"
-              onClick={() => navigate("/products")}
+              onClick={() => navigate("/dashboard/products")}
               className="rounded-xl border border-(--nc-border-color) px-5 py-2.5 text-sm font-semibold text-(--nc-text-secondary) transition hover:bg-(--nc-hover-bg)"
             >
               Back to Products
