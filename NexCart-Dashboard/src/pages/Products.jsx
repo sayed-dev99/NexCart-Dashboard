@@ -6,6 +6,7 @@ import { getProducts, searchProducts, deleteProduct } from "../api/products";
 import ProductStats from "../components/products/ProductStats";
 import ProductToolbar from "../components/products/ProductToolbar";
 import ProductGrid from "../components/products/ProductGrid";
+import ProductTable from "../components/products/ProductTable";
 import ProductPagination from "../components/products/ProductPagination";
 import ProductsSkeleton from "../components/common/skeletons/ProductsSkeleton";
 
@@ -34,6 +35,8 @@ function Products() {
   const [error, setError] = useState("");
   const [actionMessage, setActionMessage] = useState("");
   const [deletingId, setDeletingId] = useState(null);
+  const [viewMode, setViewMode] = useState("grid");
+
 
   // Filters
   const [search, setSearch] = useState("");
@@ -342,18 +345,73 @@ function Products() {
           </p>
         </div>
 
+
+<div className="flex flex-wrap items-center gap-4">
+
+  {/* Live API Indicator */}
+
         <div className="flex items-center gap-2 text-xs text-(--nc-text-secondary)">
           <span className="h-2 w-2 rounded-full bg-emerald-500" />
           Live API data
         </div>
+
+        {/* View Switcher */}
+
+        <div className="flex items-center gap-1 rounded-xl border border-(--nc-border-color) bg-(--nc-surface) p-1">
+
+          <button
+            type="button"
+            onClick={() => setViewMode("grid")}
+            aria-pressed={viewMode === "grid"}
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+              viewMode === "grid"
+                ? "bg-(--nc-primary) text-(--nc-button-text)"
+                : "text-(--nc-text-secondary) hover:bg-(--nc-hover-bg)"
+            }`}
+          >
+            <i className="fa-solid fa-table-cells-large" />
+            Grid
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setViewMode("table")}
+            aria-pressed={viewMode === "table"}
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+              viewMode === "table"
+                ? "bg-(--nc-primary) text-(--nc-button-text)"
+                : "text-(--nc-text-secondary) hover:bg-(--nc-hover-bg)"
+            }`}
+          >
+            <i className="fa-solid fa-table-list" />
+            Table
+          </button>
+
+        </div>
       </div>
+      </div>
+        
+
+
+
 
       {/* Product Grid */}
       {loading ? (
         <ProductsSkeleton gridOnly />
       ) : (
         <>
-          <ProductGrid products={products} onDelete={handleDeleteProduct} />
+          {viewMode === "grid" ? (
+            <ProductGrid
+              products={products}
+              onDelete={handleDeleteProduct}
+            />
+          ) : (
+            <ProductTable
+              products={products}
+              onDelete={handleDeleteProduct}
+              deletingId={deletingId}
+            />
+          )}
 
           <ProductPagination
             page={pagination.page}
