@@ -178,7 +178,7 @@ function ProductTable({
 
                     {id && (
                       <Link
-                        to={`/products/${id}/edit`}
+                        to={`/dashboard/products/${id}/edit`}
                         title="Edit product"
                         aria-label="Edit product"
                         className="flex h-9 w-9 items-center justify-center rounded-lg bg-(--nc-primary)/10 text-(--nc-primary) transition hover:bg-(--nc-primary) hover:text-white"
