@@ -11,11 +11,11 @@ import axios from "axios";
 
 // API Configuration
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.trim();
+  import.meta.env.VITE_API_URL?.trim();
 
 if (!API_BASE_URL) {
   throw new Error(
-    "Missing VITE_API_BASE_URL. Please configure it in your .env file."
+    "Missing VITE_API_URL. Please configure it in your .env file."
   );
 }
 

@@ -7,6 +7,8 @@ import ProductForm from "../components/products/form/ProductForm";
 import ProductFormSkeleton from "../components/common/skeletons/ProductFormSkeleton";
 
 import { unwrapProductResponse } from "../utils/productFormHelpers";
+import { toast } from "react-toastify";
+
 
 function EditProduct() {
   const { productId } = useParams();
@@ -79,6 +81,8 @@ function EditProduct() {
 
       await updateProduct(productId, payload);
 
+      toast.success("Product updated successfully!");
+
       navigate("/dashboard/products", {
         replace: true,
         state: {
@@ -89,16 +93,19 @@ function EditProduct() {
     } catch (error) {
       console.error("Update product error:", error);
 
-      setSubmitError(
+      const message =
         error?.response?.data?.message ||
-          error?.response?.data?.error ||
-          error?.message ||
-          "Unable to update product. Please try again.",
-      );
+        error?.response?.data?.error ||
+        error?.message ||
+        "Unable to update product. Please try again.";
+
+      setSubmitError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
   };
+
 
   // Show the product form skeleton while fetching product details.
   if (loading) {
