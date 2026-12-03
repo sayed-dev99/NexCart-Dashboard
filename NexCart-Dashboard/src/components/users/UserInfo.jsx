@@ -39,7 +39,7 @@ function UserInfo({ user, onEdit, onUsersChange, variant = "table" }) {
   // USER IDENTITY
   // =========================================
 
-  const UserIdentity = () => (
+  const userIdentity = (
     <div className="flex min-w-0 items-center gap-3">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--nc-primary)/10 text-sm font-bold text-(--nc-primary)">
         {initials || "U"}
@@ -57,7 +57,7 @@ function UserInfo({ user, onEdit, onUsersChange, variant = "table" }) {
   // ROLE BADGE
   // =========================================
 
-  const RoleBadge = () => (
+  const roleBadgeContent = (
     <span
       className={`
         inline-flex w-fit items-center gap-1.5
@@ -75,7 +75,7 @@ function UserInfo({ user, onEdit, onUsersChange, variant = "table" }) {
   // VERIFICATION STATUS
   // =========================================
 
-  const VerificationStatus = () => (
+  const verificationStatus = (
     <span
       className={`inline-flex items-center gap-1.5 text-xs font-semibold ${verificationBadge}`}
     >
@@ -91,7 +91,7 @@ function UserInfo({ user, onEdit, onUsersChange, variant = "table" }) {
   // USER ACTIONS
   // =========================================
 
-  const Actions = () => (
+  const actions = (
     <UserActions
       user={{ ...user, id: userId }}
       onEdit={onEdit}
@@ -118,7 +118,7 @@ function UserInfo({ user, onEdit, onUsersChange, variant = "table" }) {
         {/* User */}
 
         <td className="px-5 py-4">
-          <UserIdentity />
+          {userIdentity}
         </td>
 
         {/* Email */}
@@ -140,19 +140,19 @@ function UserInfo({ user, onEdit, onUsersChange, variant = "table" }) {
         {/* Role */}
 
         <td className="px-5 py-4">
-          <RoleBadge />
+          {roleBadgeContent}
         </td>
 
         {/* Verification */}
 
         <td className="px-5 py-4">
-          <VerificationStatus />
+          {verificationStatus}
         </td>
 
         {/* Actions */}
 
         <td className="px-5 py-4">
-          <Actions />
+          {actions}
         </td>
       </tr>
     );
@@ -178,8 +178,8 @@ function UserInfo({ user, onEdit, onUsersChange, variant = "table" }) {
       {/* User identity and role */}
 
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
-        <UserIdentity />
-        <RoleBadge />
+        {userIdentity}
+        {roleBadgeContent}
       </div>
 
       {/* User information */}
@@ -237,7 +237,7 @@ function UserInfo({ user, onEdit, onUsersChange, variant = "table" }) {
           }
         `}
       >
-        <VerificationStatus />
+        {verificationStatus}
 
         <div className="flex justify-end">
           <Actions />

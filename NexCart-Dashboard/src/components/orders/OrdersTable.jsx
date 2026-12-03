@@ -171,10 +171,12 @@ function EmptyOrders() {
   );
 }
 
-function OrdersTable({ orders = [], onSort, sortBy, sortDir }) {
-  const safeOrders = Array.isArray(orders) ? orders : [];
 
-  const SortButton = ({ field, children }) => (
+
+
+
+function SortButton({ field, children, onSort, sortBy, sortDir }) {
+  return (
     <button
       type="button"
       onClick={() => onSort?.(field)}
@@ -192,6 +194,15 @@ function OrdersTable({ orders = [], onSort, sortBy, sortDir }) {
       />
     </button>
   );
+}
+
+function OrdersTable({ orders = [], onSort, sortBy, sortDir }) {
+  const safeOrders = Array.isArray(orders) ? orders : [];
+
+
+
+
+
 
   if (!safeOrders.length) {
     return <EmptyOrders />;
@@ -247,7 +258,14 @@ function OrdersTable({ orders = [], onSort, sortBy, sortDir }) {
               </th>
 
               <th className="px-6 py-4 text-[10px] font-extrabold uppercase tracking-[0.12em] text-(--nc-text-secondary)">
-                <SortButton field="createdAt">Order Date</SortButton>
+                <SortButton
+                  field="createdAt"
+                  onSort={onSort}
+                  sortBy={sortBy}
+                  sortDir={sortDir}
+                >
+                  Order Date
+                </SortButton>
               </th>
 
               <th className="px-6 py-4 text-[10px] font-extrabold uppercase tracking-[0.12em] text-(--nc-text-secondary)">
@@ -259,7 +277,14 @@ function OrdersTable({ orders = [], onSort, sortBy, sortDir }) {
               </th>
 
               <th className="px-6 py-4 text-[10px] font-extrabold uppercase tracking-[0.12em] text-(--nc-text-secondary)">
-                <SortButton field="totalPrice">Order Total</SortButton>
+                <SortButton
+                  field="totalPrice"
+                  onSort={onSort}
+                  sortBy={sortBy}
+                  sortDir={sortDir}
+                >
+                  Order Total
+                </SortButton>
               </th>
 
               <th className="px-6 py-4 text-right text-[10px] font-extrabold uppercase tracking-[0.12em] text-(--nc-text-secondary)">
