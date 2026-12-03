@@ -10,11 +10,13 @@ import {
   getUsers as getUsersApi,
 } from "../../api/users";
 
+import UserDetailsModal from "../users/UserDetailsModal";
 import { changeUserRole } from "../../api/auth";
 import { createPortal } from "react-dom";
 
 function UserActions({ user, onEdit, onUsersChange }) {
 const [isDeleting, setIsDeleting] = useState(false);
+const [showUserDetails, setShowUserDetails] = useState(false);
 const [isChangingRole, setIsChangingRole] = useState(false);
 const [showRoleModal, setShowRoleModal] = useState(false);
 
@@ -181,6 +183,22 @@ const [showRoleModal, setShowRoleModal] = useState(false);
   // =========================================
 
   const actionButtons = [
+    {
+    name: "View Details",
+    icon: "fa-solid fa-eye",
+    onClick: () => setShowUserDetails(true),
+    disabled: !userId,
+
+    color: `
+      bg-cyan-500/10
+      text-cyan-500
+      border-cyan-500/20
+      hover:bg-cyan-500
+      hover:text-white
+      hover:border-cyan-500
+      hover:shadow-cyan-500/25
+    `,
+  },
     {
       name: "Edit user",
       icon: "fa-solid fa-pen",
@@ -392,6 +410,15 @@ const [showRoleModal, setShowRoleModal] = useState(false);
           </div>
         </div>,
         document.body
+      )}
+
+      {/* User Details Modal */}
+
+      {showUserDetails && (
+        <UserDetailsModal
+          userId={userId}
+          onClose={() => setShowUserDetails(false)}
+        />
       )}
 
     </div>
