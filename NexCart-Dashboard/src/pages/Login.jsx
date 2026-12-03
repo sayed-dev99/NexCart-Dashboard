@@ -6,15 +6,25 @@ import { FcGoogle } from "react-icons/fc";
 import logoImage from "../assets/logo.png";
 import { useAuth } from "../context/AuthContext";
 import ForgotPassword from "../components/auth/ForgotPassword";
+import { useForm } from "react-hook-form";
+
 
 function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
 
-  const [form, setForm] = useState({
-    email: localStorage.getItem("nexcart-remembered-email") || "",
-    password: "",
+  const {
+  register,
+  handleSubmit,
+  getValues,
+  formState: { errors, isSubmitting: loading },
+  } = useForm({
+    defaultValues: {
+      email: localStorage.getItem("nexcart-remembered-email") || "",
+      password: "",
+    },
+    mode: "onTouched",
   });
 
   const [rememberMe, setRememberMe] = useState(
@@ -23,42 +33,20 @@ function Login() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+
   const [showForgotPassword, setShowForgotPassword] = useState(false);
 
-  // Handle input changes.
-  const handleChange = (event) => {
-    const { name, value } = event.target;
 
-    setForm((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
-
-    if (error) {
-      setError("");
-    }
-  };
 
 
   
-  // Handle authentication through AuthContext
-  const onSubmit = async (event) => {
-    event.preventDefault();
 
-    if (loading) return;
-
+  // Handle authentication through React Hook Form
+  const onSubmit = async (data) => {
     setError("");
 
-    const email = form.email.trim().toLowerCase();
-    const password = form.password;
-
-    if (!email || !password) {
-      setError("Please enter your email address and password.");
-      return;
-    }
-
-    setLoading(true);
+    const email = data.email.trim().toLowerCase();
+    const password = data.password;
 
     try {
       const loggedInUser = await login({
@@ -98,14 +86,15 @@ function Login() {
 
       setError(message);
       toast.error(message);
-
-    } finally {
-      setLoading(false);
     }
   };
 
 
-  
+
+
+
+
+
 
     return (
     <div
@@ -180,7 +169,11 @@ function Login() {
               Sign in to continue to your NexCart dashboard.
             </p>
 
-            <form onSubmit={onSubmit} className="space-y-4">
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              className="space-y-4"
+              noValidate
+            >
               <div>
                 <label
                   htmlFor="login-email"
@@ -194,18 +187,35 @@ function Login() {
                     className="shrink-0 text-(--nc-primary)"
                     size={18}
                   />
-                  <input
-                    id="login-email"
-                    name="email"
-                    type="email"
-                    autoComplete="username"
-                    placeholder="you@example.com"
-                    value={form.email}
-                    onChange={handleChange}
-                    className="w-full min-w-0 bg-transparent py-4 px-3 text-(--nc-input-text) placeholder:text-(--nc-input-placeholder) outline-none"
-                    required
-                  />
+
+
+
+              <input
+                id="login-email"
+                type="email"
+                autoComplete="username"
+                placeholder="you@example.com"
+                disabled={loading}
+                aria-invalid={Boolean(errors.email)}
+                {...register("email", {
+                  required: "Please enter your email address.",
+                  pattern: {
+                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    message: "Please enter a valid email address.",
+                  },
+                  onChange: () => setError(""),
+                })}
+                className="w-full min-w-0 bg-transparent py-4 px-3 text-(--nc-input-text) placeholder:text-(--nc-input-placeholder) outline-none"
+              />
+
                 </div>
+
+                {errors.email && (
+                  <p role="alert" className="mt-2 text-xs text-(--nc-error)">
+                    {errors.email.message}
+                  </p>
+                )}
+
               </div>
 
               <div>
@@ -231,17 +241,21 @@ function Login() {
                     size={18}
                   />
 
+
                   <input
                     id="login-password"
-                    name="password"
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
                     placeholder="Enter your password"
-                    value={form.password}
-                    onChange={handleChange}
+                    disabled={loading}
+                    aria-invalid={Boolean(errors.password)}
+                    {...register("password", {
+                      required: "Please enter your password.",
+                      onChange: () => setError(""),
+                    })}
                     className="w-full min-w-0 bg-transparent py-4 px-3 text-(--nc-input-text) placeholder:text-(--nc-input-placeholder) outline-none"
-                    required
                   />
+
 
                   <button
                     type="button"
@@ -252,6 +266,12 @@ function Login() {
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
+
+                {errors.password && (
+                  <p role="alert" className="mt-2 text-xs text-(--nc-error)">
+                    {errors.password.message}
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center gap-2 text-sm text-(--nc-text-secondary)">
@@ -311,7 +331,7 @@ function Login() {
 
               {showForgotPassword && (
           <ForgotPassword
-            initialEmail={form.email}
+            initialEmail={getValues("email")}
             onClose={() => setShowForgotPassword(false)}
           />
         )}
