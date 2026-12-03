@@ -134,8 +134,6 @@ async function fetchAllOrders(from, to) {
 
     const result = normalizeOrdersResponse(response);
 
-    console.log(`Revenue orders page ${page}:`, result.orders.length);
-
     collectedOrders.push(...result.orders);
 
     const totalPages = result.totalPages;
@@ -270,17 +268,13 @@ function RevenueTooltip({ active, payload, label }) {
 // Revenue component
 // --------------------------------------------------
 
-function RevenueOverview() {
+function RevenueOverview({ refreshKey = 0 }) {
   const initialRange = getDateRange(7);
 
   const [period, setPeriod] = useState("7");
 
   const [customFrom, setCustomFrom] = useState(initialRange.from);
   const [customTo, setCustomTo] = useState(initialRange.to);
-
-
-
-
 
   const [revenueResult, setRevenueResult] = useState(null);
 
@@ -303,7 +297,8 @@ function RevenueOverview() {
         : "";
 
   const currentResult =
-    revenueResult?.range === selectedRange
+    revenueResult?.range === selectedRange &&
+    revenueResult?.refreshKey === refreshKey
       ? revenueResult
       : null;
 
@@ -363,6 +358,7 @@ function RevenueOverview() {
 
         setRevenueResult({
           range: selectedRange,
+          refreshKey,
           chartData: dailyData,
           previousRevenue: previousTotal,
           error: "",
@@ -375,6 +371,7 @@ function RevenueOverview() {
 
         setRevenueResult({
           range: selectedRange,
+          refreshKey,
           chartData: [],
           previousRevenue: 0,
           error:
@@ -390,14 +387,9 @@ function RevenueOverview() {
     return () => {
       cancelled = true;
     };
-  }, [selectedRange, rangeError]);
-
-
+  }, [selectedRange, rangeError, refreshKey]);
 
   
-
-
-
 
   const totalRevenue = useMemo(
     () =>
@@ -419,7 +411,6 @@ function RevenueOverview() {
         : 0;
 
   const isPositive = growth === null || growth >= 0;
-
 
   return (
     <section className="overflow-hidden rounded-xl border border-(--nc-border-color) bg-(--nc-surface) p-5 shadow-sm sm:p-6">

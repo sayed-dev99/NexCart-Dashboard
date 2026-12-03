@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 
 import { getAdminDashboard } from "../api/orders";
@@ -15,6 +14,7 @@ function Dashboard() {
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const fetchDashboard = useCallback(async () => {
     try {
@@ -31,6 +31,7 @@ function Dashboard() {
       }
 
       setDashboardData(data);
+      setRefreshKey((previous) => previous + 1);
     } catch (err) {
       console.error("Dashboard API error:", err);
 
@@ -46,7 +47,6 @@ function Dashboard() {
 
     const handleRefresh = () => {
       if (loading) return;
-
       setLoading(true);
       setError("");
       fetchDashboard();
@@ -94,14 +94,11 @@ function Dashboard() {
 
   return (
     <div className="relative space-y-6 p-4 sm:p-6">
-      <DashboardHeader
-        onRefresh={handleRefresh}
-        loading={loading}
-      />
+      <DashboardHeader onRefresh={handleRefresh} loading={loading} />
 
       <DashboardStats data={dashboardData} />
 
-      <RevenueOverview revenue={dashboardData.revenue} />
+      <RevenueOverview refreshKey={refreshKey} />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <OrdersStatusChart ordersByStatus={dashboardData.ordersByStatus} />

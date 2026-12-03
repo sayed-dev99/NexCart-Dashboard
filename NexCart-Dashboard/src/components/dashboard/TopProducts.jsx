@@ -29,9 +29,25 @@ const RANK_STYLES = [
   },
 ];
 
+function ProductImage({ product, className }) {
+  return (
+    <div className={`relative shrink-0 overflow-hidden rounded-lg border border-(--nc-border-color) bg-(--nc-surface) ${className}`}>
+      <div className="absolute inset-0 flex items-center justify-center text-(--nc-text-secondary)" aria-hidden="true">
+        <i className="fa-solid fa-box" />
+      </div>
+      {product.image && (
+        <img key={product.image} src={product.image} alt={product.name || "Product"}
+          loading="lazy"
+          onError={(event) => { event.currentTarget.hidden = true; event.currentTarget.style.display = "none"; }}
+          className="relative h-full w-full bg-(--nc-surface) object-contain p-1.5" />
+      )}
+    </div>
+  );
+}
+
 function TopProducts({ products = [] }) {
-  const sortedProducts = [...products].sort(
-    (a, b) => (b.totalSold || 0) - (a.totalSold || 0),
+  const sortedProducts = [...(Array.isArray(products) ? products : [])].sort(
+    (a, b) => (Number(b.totalSold) || 0) - (Number(a.totalSold) || 0),
   );
 
   const maxSales = Math.max(
@@ -40,12 +56,12 @@ function TopProducts({ products = [] }) {
   );
 
   const totalUnitsSold = sortedProducts.reduce(
-    (total, product) => total + (product.totalSold || 0),
+    (total, product) => total + (Number(product.totalSold) || 0),
     0,
   );
 
   const totalRevenue = sortedProducts.reduce(
-    (total, product) => total + (product.revenue || 0),
+    (total, product) => total + (Number(product.revenue) || 0),
     0,
   );
 
@@ -86,20 +102,8 @@ function TopProducts({ products = [] }) {
             <div className="absolute -right-8 -top-12 h-36 w-36 rounded-full bg-cyan-500/10 blur-3xl" />
 
             <div className="relative flex items-center gap-4">
-              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-(--nc-border-color) bg-(--nc-surface) p-2">
-                {topProduct.image ? (
-                  <img
-                    src={topProduct.image}
-                    alt={topProduct.name}
-                    className="h-full w-full object-contain"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-2xl text-(--nc-text-secondary)">
-                    <i className="fa-solid fa-box" />
-                  </div>
-                )}
-
+              <div className="relative shrink-0">
+                <ProductImage product={topProduct} className="h-20 w-20" />
                 <span className="absolute -right-0.5 -top-0.5 flex h-6 w-6 items-center justify-center rounded-bl-lg bg-amber-500 text-xs text-white">
                   <i className="fa-solid fa-crown" />
                 </span>
@@ -150,7 +154,7 @@ function TopProducts({ products = [] }) {
             <div className="rounded-xl bg-(--nc-hover-bg) p-4">
               <div className="flex items-center gap-2 text-xs text-(--nc-text-secondary)">
                 <i className="fa-solid fa-sack-dollar text-emerald-500" />
-                Top 5 Revenue
+                Ranked Products Revenue
               </div>
 
               <p className="mt-2 text-xl font-bold text-(--nc-text-primary)">
@@ -171,83 +175,51 @@ function TopProducts({ products = [] }) {
               </span>
             </div>
 
-            <div className="space-y-4">
-              {sortedProducts.map((product, index) => {
-                const rank = RANK_STYLES[index] || {
-                  label: String(index + 1).padStart(2, "0"),
-                  color: "text-(--nc-text-secondary)",
-                  background: "bg-(--nc-hover-bg)",
-                  icon: "fa-solid fa-box",
-                };
-
-                const percentage = ((product.totalSold || 0) / maxSales) * 100;
-
-                return (
-                  <div key={product._id || product.name}>
-                    <div className="flex items-center gap-3">
-                      {/* Rank */}
-                      <div
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${rank.background} ${rank.color}`}
-                      >
-                        {index < 3 ? <i className={rank.icon} /> : rank.label}
-                      </div>
-
-                      {/* Image */}
-                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-(--nc-border-color) bg-(--nc-hover-bg) p-1.5">
-                        {product.image ? (
-                          <img
-                            src={product.image}
-                            alt={product.name}
-                            className="h-full w-full object-contain"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center text-(--nc-text-secondary)">
-                            <i className="fa-solid fa-box" />
+            <div className="overflow-x-auto rounded-xl border border-(--nc-border-color)">
+              <table className="w-full min-w-[440px] text-left text-sm">
+                <caption className="sr-only">Top products ranked by units sold</caption>
+                <thead className="bg-(--nc-hover-bg) text-xs text-(--nc-text-secondary)">
+                  <tr>
+                    <th scope="col" className="px-3 py-3">Rank</th>
+                    <th scope="col" className="px-3 py-3">Product</th>
+                    <th scope="col" className="px-3 py-3 text-right">Sold</th>
+                    <th scope="col" className="px-3 py-3 text-right">Revenue (EGP)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-(--nc-border-color)">
+                  {sortedProducts.map((product, index) => {
+                    const rank = RANK_STYLES[index] || {
+                      label: String(index + 1).padStart(2, "0"),
+                      color: "text-(--nc-text-secondary)",
+                      background: "bg-(--nc-hover-bg)",
+                      icon: "fa-solid fa-box",
+                    };
+                    const percentage = Math.max(0, Math.min(100, ((Number(product.totalSold) || 0) / maxSales) * 100));
+                    return (
+                      <tr key={product._id || product.name} className="hover:bg-(--nc-hover-bg)">
+                        <td className="px-3 py-3">
+                          <div aria-label={`Rank ${index + 1}`} className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold ${rank.background} ${rank.color}`}>
+                            {index < 3 ? <i className={rank.icon} aria-hidden="true" /> : rank.label}
                           </div>
-                        )}
-                      </div>
-
-                      {/* Product details */}
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-(--nc-text-primary)">
-                          {product.name}
-                        </p>
-
-                        <p className="mt-1 text-xs text-(--nc-text-secondary)">
-                          Revenue:{" "}
-                          <span className="font-semibold text-(--nc-text-primary)">
-                            {formatRevenue(product.revenue)}
-                          </span>
-                        </p>
-                      </div>
-
-                      {/* Units */}
-                      <div className="shrink-0 text-right">
-                        <p className="text-sm font-bold text-(--nc-text-primary)">
-                          {formatNumber(product.totalSold)}
-                        </p>
-
-                        <p className="text-[10px] text-(--nc-text-secondary)">
-                          Sold
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Sales progress */}
-                    <div className="ml-12 mt-2 h-1.5 overflow-hidden rounded-full bg-(--nc-hover-bg)">
-                      <div
-                        className={`h-full rounded-full transition-all duration-1000 ${
-                          index === 0
-                            ? "bg-gradient-to-r from-cyan-500 to-blue-500"
-                            : "bg-cyan-500/70"
-                        }`}
-                        style={{ width: `${percentage}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+                        </td>
+                        <th scope="row" className="px-3 py-3 font-semibold text-(--nc-text-primary)">
+                          <div className="flex items-center gap-2">
+                            <ProductImage product={product} className="h-10 w-10" />
+                            <div className="min-w-0 flex-1">
+                              <p className="break-words">{product.name || "Unnamed product"}</p>
+                              <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-(--nc-hover-bg)">
+                                <div className="h-full rounded-full bg-cyan-500/70" style={{ width: `${percentage}%` }} />
+                              </div>
+                            </div>
+                          </div>
+                        </th>
+                        <td className="whitespace-nowrap px-3 py-3 text-right font-bold text-(--nc-text-primary)">{formatNumber(product.totalSold)}</td>
+                        <td className="whitespace-nowrap px-3 py-3 text-right font-semibold text-(--nc-text-primary)">{formatRevenue(product.revenue)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </div>
 
