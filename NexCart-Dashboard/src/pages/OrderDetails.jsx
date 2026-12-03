@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { getAdminOrderById, updateAdminOrderStatus } from "../api/orders";
+import { RefreshCw, X, ArrowRight } from "lucide-react";
+import { toast } from "react-toastify";
 
 import OrderStatusBadge from "../components/orders/OrderStatusBadge";
 import OrderDetailsSkeleton from "../components/common/skeletons/OrderDetailsSkeleton";
@@ -75,6 +77,7 @@ function OrderDetails() {
   const [adminNote, setAdminNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
+const [showStatusModal, setShowStatusModal] = useState(false);
 
   const fetchOrder = useCallback(async () => {
     if (!orderId) {
@@ -114,10 +117,23 @@ function OrderDetails() {
     fetchOrder();
   }, [fetchOrder]);
 
-  const handleStatusUpdate = async (event) => {
+
+
+
+
+  // Open order status confirmation
+  const handleStatusUpdate = (event) => {
     event.preventDefault();
 
-    if (!order) return;
+    if (!order || saving) return;
+
+    setShowStatusModal(true);
+  };
+
+
+  // Confirm order status update
+  const confirmStatusUpdate = async () => {
+    if (!order || saving) return;
 
     try {
       setSaving(true);
@@ -141,17 +157,29 @@ function OrderDetails() {
       }
 
       setSuccessMessage("Order updated successfully.");
+      toast.success("Order updated successfully.");
+
+      setShowStatusModal(false);
+
     } catch (err) {
       console.error("Update order status error:", err);
-      setError(
+
+      const message =
         err?.response?.data?.message ||
-          err?.message ||
-          "Unable to update this order.",
-      );
+        err?.message ||
+        "Unable to update this order.";
+
+      setError(message);
+      toast.error(message);
+
     } finally {
       setSaving(false);
     }
   };
+
+
+
+
 
   if (loading) return <OrderDetailsSkeleton />;
 
@@ -567,8 +595,137 @@ function OrderDetails() {
               </div>
             </div>
           </SectionCard>
+
+
+
         </aside>
       </div>
+
+      {/* Order Status Confirmation Modal */}
+
+      {showStatusModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="update-status-title"
+            className="relative w-full max-w-md rounded-3xl border border-(--nc-border-color) bg-(--nc-surface) p-8 text-(--nc-text-primary) shadow-2xl"
+          >
+
+            {/* Close Button */}
+
+            <button
+              type="button"
+              onClick={() => setShowStatusModal(false)}
+              disabled={saving}
+              aria-label="Close"
+              className="absolute right-5 top-5 text-(--nc-text-secondary) hover:text-(--nc-primary) disabled:opacity-50"
+            >
+              <X size={24} />
+            </button>
+
+            {/* Icon */}
+
+            <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-(--nc-primary)/10 text-(--nc-primary)">
+              <RefreshCw size={36} />
+            </div>
+
+            {/* Title */}
+
+            <h2
+              id="update-status-title"
+              className="text-center text-2xl font-bold"
+            >
+              Update Order?
+            </h2>
+
+            <p className="mt-3 text-center text-sm leading-6 text-(--nc-text-secondary)">
+              Are you sure you want to save these changes?
+            </p>
+
+            {/* Status Change */}
+
+            <div className="mt-5 rounded-xl border border-(--nc-border-color) bg-(--nc-hover-bg) p-4">
+
+              <p className="mb-3 text-center text-xs font-semibold text-(--nc-text-secondary)">
+                ORDER STATUS
+              </p>
+
+              <div className="flex flex-wrap items-center justify-center gap-4">
+
+                <OrderStatusBadge status={order.status} />
+
+                <ArrowRight
+                  size={20}
+                  className="text-(--nc-text-secondary)"
+                />
+
+                <OrderStatusBadge status={newStatus} />
+
+              </div>
+            </div>
+
+            {/* Admin Note */}
+
+            {adminNote.trim() && (
+              <div className="mt-4 rounded-xl border border-(--nc-border-color) p-3">
+
+                <p className="mb-2 text-xs font-semibold text-(--nc-text-secondary)">
+                  ADMIN NOTE
+                </p>
+
+                <p className="break-words text-sm">
+                  {adminNote}
+                </p>
+
+              </div>
+            )}
+
+            {/* Error Message */}
+
+            {error && (
+              <p role="alert" className="mt-4 text-center text-sm text-(--nc-error)">
+                {error}
+              </p>
+            )}
+
+            {/* Action Buttons */}
+
+            <div className="mt-7 grid grid-cols-2 gap-3">
+
+              <button
+                type="button"
+                autoFocus
+                disabled={saving}
+                onClick={() => setShowStatusModal(false)}
+                className="rounded-xl border border-[#BDD0DD] bg-(--nc-input-bg) px-4 py-3 text-sm font-semibold transition hover:bg-(--nc-hover-bg) disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                disabled={saving}
+                onClick={confirmStatusUpdate}
+                className="flex items-center justify-center gap-2 rounded-xl bg-(--nc-primary) px-4 py-3 text-sm font-semibold text-(--nc-button-text) transition hover:bg-(--nc-primary-light) disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {saving ? (
+                  <>
+                    <i className="fa-solid fa-circle-notch animate-spin" />
+                    Updating...
+                  </>
+                ) : (
+                  "Confirm Update"
+                )}
+              </button>
+
+            </div>
+
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
