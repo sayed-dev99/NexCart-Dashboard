@@ -1,3 +1,4 @@
+
 import { useTheme } from "../../context/ThemeContext";
 
 function UserStats({ users }) {
@@ -40,7 +41,7 @@ function UserStats({ users }) {
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {stats.map((stat, index) => (
+      {stats.map((stat) => (
         <div
           key={stat.title}
           className={`group relative overflow-hidden rounded-2xl border p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg ${

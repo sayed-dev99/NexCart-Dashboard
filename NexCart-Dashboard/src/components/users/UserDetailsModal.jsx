@@ -100,13 +100,13 @@ function UserDetailsModal({ userId, onClose }) {
           if (active) {
             setOrders(userOrders);
           }
-        } catch (err) {
+        } catch {
           if (active) {
             setOrdersError("Unable to load order history.");
           }
         }
 
-      } catch (err) {
+      } catch {
         if (active) {
           setError("Unable to load user details.");
         }
