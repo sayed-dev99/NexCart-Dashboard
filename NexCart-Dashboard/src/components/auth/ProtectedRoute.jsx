@@ -2,92 +2,48 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 
-import { getCurrentUser } from "../../api/auth";
-import { clearAuthSession } from "../../api/axios";
+import { useAuth } from "../../context/AuthContext";
 
 function ProtectedRoute() {
   const location = useLocation();
+  const { validateSession, isAuthenticated } = useAuth();
 
   const [status, setStatus] = useState("loading");
   const [retryKey, setRetryKey] = useState(0);
 
+
+  
+
   useEffect(() => {
     let active = true;
 
-    async function validateSession() {
+    async function checkSession() {
       setStatus("loading");
 
-      const token = sessionStorage.getItem("nexcart-token");
-
-      if (!token) {
-        clearAuthSession();
-        setStatus("unauthorized");
-        return;
-      }
-
       try {
-        // Verify user identity with the backend
-        const response = await getCurrentUser();
-
-        const user =
-          response?.data?.user ??
-          response?.user ??
-          response?.data ??
-          response;
+        const user = await validateSession();
 
         if (!active) return;
 
-        // Verify administrator permissions
-        if (user?.role?.toLowerCase() !== "admin") {
-          clearAuthSession();
-          setStatus("unauthorized");
-          return;
-        }
-
-        // Update authenticated user information
-        const authenticatedUser = {
-          id: user._id ?? user.id,
-          username: user.username ?? user.name ?? "",
-          email: user.email ?? "",
-          role: user.role,
-        };
-
-        sessionStorage.setItem(
-          "nexcart-auth-user",
-          JSON.stringify(authenticatedUser)
-        );
-
-        sessionStorage.setItem(
-          "adminName",
-          authenticatedUser.username ||
-            authenticatedUser.email ||
-            "Admin"
-        );
-
-        setStatus("authorized");
+        setStatus(user ? "authorized" : "unauthorized");
 
       } catch (error) {
         if (!active) return;
 
         console.error("Session validation failed:", error);
-
-        const statusCode = error.response?.status;
-
-        if (statusCode === 401 || statusCode === 403) {
-          clearAuthSession();
-          setStatus("unauthorized");
-        } else {
-          setStatus("error");
-        }
+        setStatus("error");
       }
     }
 
-    validateSession();
+    checkSession();
 
     return () => {
       active = false;
     };
-  }, [retryKey]);
+  }, [retryKey, validateSession]);
+
+
+
 
   // Loading screen
   if (status === "loading") {
@@ -136,8 +92,8 @@ function ProtectedRoute() {
   }
 
   // Redirect unauthorized users
-  if (status !== "authorized") {
-    return (
+  if (status !== "authorized" || !isAuthenticated) {
+      return (
       <Navigate
         to="/login"
         replace

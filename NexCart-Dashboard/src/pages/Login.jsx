@@ -4,13 +4,13 @@ import { toast } from "react-toastify";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import logoImage from "../assets/logo.png";
-import { loginUser } from "../api/auth";
-import { setAuthToken } from "../api/axios";
+import { useAuth } from "../context/AuthContext";
 import ForgotPassword from "../components/auth/ForgotPassword";
 
 function Login() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { login } = useAuth();
 
   const [form, setForm] = useState({
     email: localStorage.getItem("nexcart-remembered-email") || "",
@@ -40,7 +40,9 @@ function Login() {
     }
   };
 
-  // Handle real API authentication.
+
+  
+  // Handle authentication through AuthContext
   const onSubmit = async (event) => {
     event.preventDefault();
 
@@ -59,65 +61,34 @@ function Login() {
     setLoading(true);
 
     try {
-      // Authenticate against the backend.
-      const response = await loginUser({
+      const loggedInUser = await login({
         email,
         password,
       });
 
-      const token = response?.token;
-      const user = response?.user;
-
-      if (!token || !user) {
-        throw new Error("The server returned an incomplete login response.");
-      }
-
-      // Only administrators can access the dashboard.
-      if (user.role?.toLowerCase() !== "admin") {
-        throw new Error(
-          "Access denied. This account does not have administrator permissions.",
+      // Remember email only
+      if (rememberMe) {
+        localStorage.setItem(
+          "nexcart-remembered-email",
+          email
+        );
+      } else {
+        localStorage.removeItem(
+          "nexcart-remembered-email"
         );
       }
 
-      // Store the real JWT.
-      setAuthToken(token);
-
-      // Remember email only when requested.
-      if (rememberMe) {
-        localStorage.setItem("nexcart-remembered-email", email);
-      } else {
-        localStorage.removeItem("nexcart-remembered-email");
-      }
-
-      // Store authenticated user for the current session.
-      const loggedInUser = {
-        id: user._id ?? user.id,
-        username: user.username ?? user.name ?? "",
-        email: user.email ?? email,
-        role: user.role,
-      };
-
-      sessionStorage.setItem("nexcart-auth-user", JSON.stringify(loggedInUser));
-
-      // Compatibility with components using adminName.
-      sessionStorage.setItem(
-        "adminName",
-        loggedInUser.username || loggedInUser.email,
+      toast.success(
+        `Welcome back, ${loggedInUser.username || "Admin"}!`
       );
 
-      toast.success(`Welcome back, ${loggedInUser.username || "Admin"}!`);
-
-      // Redirect to the originally requested page or dashboard.
-      const redirectTo = location.state?.from?.pathname || "/dashboard";
+      const redirectTo =
+        location.state?.from?.pathname || "/dashboard";
 
       navigate(redirectTo, { replace: true });
+
     } catch (err) {
       console.error("Login failed:", err);
-
-      // Clear authentication state after a failed login.
-      setAuthToken(null);
-      sessionStorage.removeItem("nexcart-auth-user");
-      sessionStorage.removeItem("adminName");
 
       const message =
         err.response?.data?.message ||
@@ -127,12 +98,14 @@ function Login() {
 
       setError(message);
       toast.error(message);
+
     } finally {
       setLoading(false);
     }
   };
 
 
+  
 
     return (
     <div
