@@ -183,7 +183,7 @@ function ProductCard({ product = {}, onDelete = () => {}, deleting = false }) {
         {/* Quick edit action */}
         {productId && (
           <Link
-            to={`/products/${productId}/edit`}
+            to={`/dashboard/products/${productId}/edit`}
             aria-label={`Edit ${name}`}
             className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-black/60 text-white opacity-100 backdrop-blur-md transition hover:bg-(--nc-primary) sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
           >
@@ -266,7 +266,7 @@ function ProductCard({ product = {}, onDelete = () => {}, deleting = false }) {
         <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">
           {productId ? (
             <Link
-              to={`/products/${productId}/edit`}
+              to={`/dashboard/products/${productId}/edit`}
               className="flex min-h-10 items-center justify-center gap-2 rounded-xl bg-(--nc-primary)/10 px-3 text-xs font-bold text-(--nc-primary) transition hover:bg-(--nc-primary) hover:text-white"
             >
               <i className="fa-solid fa-pen-to-square" />

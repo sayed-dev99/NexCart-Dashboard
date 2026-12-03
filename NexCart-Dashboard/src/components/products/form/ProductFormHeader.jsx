@@ -9,7 +9,7 @@ function ProductFormHeader({ mode = "add", productName = "" }) {
 
       <div className="relative">
         <Link
-          to="/products"
+          to="/dashboard/products"
           className="mb-5 inline-flex items-center gap-2 text-xs font-semibold text-(--nc-text-secondary) transition hover:text-(--nc-primary)"
         >
           <i className="fa-solid fa-arrow-left" />
