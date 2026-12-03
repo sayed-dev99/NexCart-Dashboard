@@ -45,6 +45,8 @@ function Dashboard() {
   }, []);
 
     const handleRefresh = () => {
+      if (loading) return;
+
       setLoading(true);
       setError("");
       fetchDashboard();
@@ -92,7 +94,10 @@ function Dashboard() {
 
   return (
     <div className="relative space-y-6 p-4 sm:p-6">
-      <DashboardHeader onRefresh={handleRefresh} />
+      <DashboardHeader
+        onRefresh={handleRefresh}
+        loading={loading}
+      />
 
       <DashboardStats data={dashboardData} />
 
@@ -105,13 +110,6 @@ function Dashboard() {
       </div>
 
       <RecentOrders orders={dashboardData.recentOrders} />
-
-      {loading && (
-        <div className="absolute right-6 top-6 z-10 flex items-center gap-2 rounded-full border border-(--nc-border-color) bg-(--nc-surface) px-3 py-2 text-xs font-semibold text-(--nc-text-secondary) shadow-sm">
-          <i className="fa-solid fa-circle-notch animate-spin text-(--nc-primary)" />
-          Refreshing dashboard...
-        </div>
-      )}
 
       {error && (
         <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-500">

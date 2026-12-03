@@ -1,4 +1,5 @@
-function DashboardHeader({ onRefresh }) {
+
+function DashboardHeader({ onRefresh, loading = false }) {
   return (
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
       <div>
@@ -12,11 +13,19 @@ function DashboardHeader({ onRefresh }) {
       </div>
 
       <button
+        type="button"
         onClick={onRefresh}
-        className="inline-flex items-center justify-center gap-2 rounded-lg border border-(--nc-border-color) bg-(--nc-surface) px-4 py-2.5 text-sm font-semibold text-(--nc-text-primary) transition hover:bg-(--nc-hover-bg)"
+        disabled={loading}
+        aria-busy={loading}
+        className="inline-flex items-center justify-center gap-2 rounded-lg border border-(--nc-border-color) bg-(--nc-surface) px-4 py-2.5 text-sm font-semibold text-(--nc-text-primary) transition hover:bg-(--nc-hover-bg) disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <i className="fa-solid fa-rotate-right" />
-        Refresh Data
+        <i
+          className={`fa-solid fa-rotate-right ${
+            loading ? "fa-spin" : ""
+          }`}
+        />
+
+        {loading ? "Refreshing..." : "Refresh Data"}
       </button>
     </div>
   );
