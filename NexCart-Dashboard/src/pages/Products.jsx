@@ -163,24 +163,79 @@ function Products() {
   }, [page, debouncedSearch, category, subcategory, brand, sort, refreshKey]);
 
   // Categories from real API products
-  const categories = useMemo(() => {
-    const values = facetProducts
-      .map((product) => getProductLabel(product.category))
-      .filter((value) => value !== "Uncategorized");
 
-    return [...new Set(values)].sort((a, b) => a.localeCompare(b));
+  // Category and Subcategory Options
+  const categoryOptions = {
+    electronics: [
+      "phones",
+      "headphones",
+      "computer accessories",
+      "laptops",
+      "tablets",
+      "smart watches",
+      "cameras",
+      "gaming accessories",
+    ],
+
+    fashion: [
+      "men",
+      "women",
+      "shoes",
+      "accessories",
+    ],
+
+    home: [
+      "furniture",
+      "kitchen",
+      "home decor",
+    ],
+
+    beauty: [
+      "skincare",
+      "haircare",
+      "fragrances",
+    ],
+
+    sports: [
+      "fitness",
+      "sportswear",
+      "sports equipment",
+    ],
+  };
+
+  // Categories
+  const categories = useMemo(() => {
+    const apiValues = facetProducts
+      .map((product) => getProductLabel(product.category))
+      .filter((value) => value && value !== "Uncategorized");
+
+    return [
+      ...new Set([
+        ...Object.keys(categoryOptions),
+        ...apiValues,
+      ]),
+    ];
   }, [facetProducts]);
 
-  // Subcategories belonging to the selected category
+  // Subcategories
   const subcategories = useMemo(() => {
     if (!category) return [];
 
-    const values = facetProducts
-      .filter((product) => getProductLabel(product.category) === category)
+    const apiValues = facetProducts
+      .filter(
+        (product) =>
+          getProductLabel(product.category).toLowerCase() ===
+          category.toLowerCase()
+      )
       .map((product) => getProductLabel(product.subcategory))
-      .filter((value) => value !== "Uncategorized");
+      .filter((value) => value && value !== "Uncategorized");
 
-    return [...new Set(values)].sort((a, b) => a.localeCompare(b));
+    const customValues =
+      categoryOptions[category.toLowerCase()] || [];
+
+    return [
+      ...new Set([...customValues, ...apiValues]),
+    ];
   }, [facetProducts, category]);
 
 
