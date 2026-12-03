@@ -537,9 +537,9 @@ setDashboardData({
                   key={product._id || product.name || index}
                   className="flex items-center gap-3 rounded-xl border border-(--nc-border-color) bg-(--nc-page-bg) p-3 transition hover:border-(--nc-primary)/50"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-(--nc-primary)/10 text-xs font-extrabold text-(--nc-primary)">
-                    {index + 1}
-                  </span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#BAE6F5] text-base font-extrabold text-[#036B85]">
+                  {index + 1}
+                </span>
 
                   {product.image ? (
                     <img
