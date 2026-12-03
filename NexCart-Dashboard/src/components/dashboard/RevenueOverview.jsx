@@ -440,7 +440,7 @@ function RevenueOverview({ refreshKey = 0 }) {
               className={`rounded-lg border px-3 py-2 text-xs font-bold transition ${
                 period === item.value
                   ? "border-(--nc-primary) bg-(--nc-primary) text-white"
-                  : "border-[#94A3B8] text-(--nc-text-secondary) hover:border-(--nc-primary)"
+                  : "border-[#166BA3] text-(--nc-text-secondary) hover:border-(--nc-primary)"
               }`}
             >
               {item.label}
@@ -453,7 +453,7 @@ function RevenueOverview({ refreshKey = 0 }) {
             className={`rounded-lg border px-3 py-2 text-xs font-bold transition ${
               period === "custom"
                 ? "border-(--nc-primary) bg-(--nc-primary) text-white"
-                : "border-[#94A3B8] text-(--nc-text-secondary) hover:border-(--nc-primary)"
+                : "border-[#166BA3] text-(--nc-text-secondary) hover:border-(--nc-primary)"
             }`}
           >
             <i className="fa-regular fa-calendar mr-1" />
