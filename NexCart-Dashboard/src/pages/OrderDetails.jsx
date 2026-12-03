@@ -113,9 +113,13 @@ const [showStatusModal, setShowStatusModal] = useState(false);
     }
   }, [orderId]);
 
-  useEffect(() => {
-    fetchOrder();
-  }, [fetchOrder]);
+    useEffect(() => {
+      const timeoutId = setTimeout(() => {
+        fetchOrder();
+      }, 0);
+
+      return () => clearTimeout(timeoutId);
+    }, [fetchOrder]);
 
 
 

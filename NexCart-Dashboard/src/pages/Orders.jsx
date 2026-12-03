@@ -74,9 +74,13 @@ function Orders() {
     [currentPage, status, paymentStatus, from, to, sortBy, sortDir],
   );
 
-  useEffect(() => {
-    fetchOrders();
-  }, [fetchOrders]);
+    useEffect(() => {
+      const timeoutId = setTimeout(() => {
+        fetchOrders();
+      }, 0);
+
+      return () => clearTimeout(timeoutId);
+    }, [fetchOrders]);
 
   const filteredOrders = useMemo(() => {
     const query = search.trim().toLowerCase();
