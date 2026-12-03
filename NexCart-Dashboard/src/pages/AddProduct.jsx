@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 import { createProduct } from "../api/products";
 import ProductForm from "../components/products/form/ProductForm";
@@ -16,8 +17,10 @@ function AddProduct() {
 
       await createProduct(payload);
 
+      toast.success("Product created successfully!");
+
       navigate("/dashboard/products", {
-          replace: true,
+        replace: true,
         state: {
           productCreated: true,
           message: "Product created successfully!",
@@ -25,13 +28,19 @@ function AddProduct() {
       });
     } catch (error) {
       console.error("Create product error:", error);
-
-      setSubmitError(
+        console.error("API Response:", error.response?.data);
+        console.error("Status Code:", error.response?.status);
+        console.error("Validation Details:", error.response?.data?.errors);
+        
+      const message =
         error?.response?.data?.message ||
-          error?.response?.data?.error ||
-          error?.message ||
-          "Unable to create product. Please try again.",
-      );
+        error?.response?.data?.error ||
+        error?.message ||
+        "Unable to create product. Please try again.";
+
+      setSubmitError(message);
+      toast.error(message);
+
     } finally {
       setSubmitting(false);
     }

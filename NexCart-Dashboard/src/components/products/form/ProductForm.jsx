@@ -173,6 +173,8 @@ function ProductForm({
     setFormError("");
   };
 
+
+
   const handleFormSubmit = async (event) => {
     event.preventDefault();
 
@@ -180,7 +182,17 @@ function ProductForm({
 
     setFormError("");
 
-    const nextErrors = validateProductForm(form, images, existingImages);
+    const nextErrors = validateProductForm(
+      form,
+      images,
+      existingImages
+    );
+
+    // Description validation
+    if ((form.description || "").trim().length < 20) {
+      nextErrors.description =
+        "Description must be at least 20 characters.";
+    }
 
     setErrors(nextErrors);
 
@@ -189,10 +201,18 @@ function ProductForm({
       return;
     }
 
-    const payload = buildProductFormData(form, images, deletedImages);
+    const payload = buildProductFormData(
+      form,
+      images,
+      deletedImages
+    );
 
     await onSubmit(payload);
   };
+
+
+
+
 
   const previewImage =
     imagePreviews[0]?.preview || existingImages[0]?.url || "";
