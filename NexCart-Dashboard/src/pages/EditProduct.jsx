@@ -53,17 +53,24 @@ function EditProduct() {
       }
     };
 
-    if (productId) {
-      fetchProduct();
-    } else {
-      setPageError("Product ID is missing.");
-      setLoading(false);
-    }
+
+
+    const timeoutId = setTimeout(() => {
+      if (productId) {
+        fetchProduct();
+      } else {
+        setPageError("Product ID is missing.");
+        setLoading(false);
+      }
+    }, 0);
 
     return () => {
       isMounted = false;
+      clearTimeout(timeoutId);
     };
-  }, [productId]);
+    }, [productId]);
+
+
 
   const handleUpdateProduct = async (payload) => {
     try {

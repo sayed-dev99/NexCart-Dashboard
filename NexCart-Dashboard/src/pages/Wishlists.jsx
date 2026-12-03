@@ -328,9 +328,13 @@ export default function Wishlists() {
     }
   }, [page]);
 
-  useEffect(() => {
-    loadWishlists();
-  }, [loadWishlists]);
+    useEffect(() => {
+      const timeoutId = setTimeout(() => {
+        loadWishlists();
+      }, 0);
+
+      return () => clearTimeout(timeoutId);
+    }, [loadWishlists]);
 
   const filteredWishlists = useMemo(() => {
     const term = search.trim().toLowerCase();
