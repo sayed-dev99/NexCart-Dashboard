@@ -38,12 +38,17 @@ export default function ForgotPassword({
 
       toast.success("Verification code sent!");
       setStep(2);
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Unable to send verification code."
-      );
-    } finally {
+
+
+        } catch (err) {
+        console.error("OTP Error:", err);
+
+        setError(
+            "Unable to send the verification code. Please try again later."
+        );
+        }
+    
+    finally {
       setLoading(false);
     }
   }
