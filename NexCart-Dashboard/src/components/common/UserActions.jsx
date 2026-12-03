@@ -10,8 +10,13 @@ import {
   getUsers as getUsersApi,
 } from "../../api/users";
 
+import { changeUserRole } from "../../api/auth";
+import { createPortal } from "react-dom";
+
 function UserActions({ user, onEdit, onUsersChange }) {
-  const [isDeleting, setIsDeleting] = useState(false);
+const [isDeleting, setIsDeleting] = useState(false);
+const [isChangingRole, setIsChangingRole] = useState(false);
+const [showRoleModal, setShowRoleModal] = useState(false);
 
   const userId = user?._id ?? user?.id;
   const username = user?.username || user?.name || "this user";
@@ -51,15 +56,68 @@ function UserActions({ user, onEdit, onUsersChange }) {
   // TOGGLE USER ROLE
   // =========================================
 
+
+  // Open Role Confirmation Modal
   const handleToggleRole = () => {
-    toast.info(
-      "Role changes are not connected yet. We need to verify the API's admin role-update endpoint first.",
-      {
-        position: "top-right",
-        autoClose: 4500,
-      },
+    if (!userId || isChangingRole || isDeleting) return;
+
+    const currentUser = JSON.parse(
+      sessionStorage.getItem("nexcart-auth-user") || "null"
     );
+
+    const currentUserId = currentUser?._id ?? currentUser?.id;
+
+    if (
+      currentUserId &&
+      String(currentUserId) === String(userId)
+    ) {
+      toast.error("You cannot change your own role.");
+      return;
+    }
+
+    setShowRoleModal(true);
   };
+
+  // Confirm Role Change
+  const confirmRoleChange = async () => {
+    if (!userId || isChangingRole) return;
+
+    const newRole = isAdmin ? "customer" : "admin";
+
+    setIsChangingRole(true);
+
+    try {
+      await changeUserRole({
+        userId: userId,
+        role: newRole,
+      });
+
+      toast.success(
+        `${username}'s role changed to ${newRole} successfully.`
+      );
+
+      setShowRoleModal(false);
+
+      try {
+        await refreshUsers();
+      } catch {
+        toast.warning(
+          "Role changed, but the list could not be refreshed."
+        );
+      }
+
+      } catch (error) {
+        console.error("Role change failed:", error);
+
+        toast.error(
+          "Unable to confirm the role change. Please refresh and try again later."
+        );
+
+          } finally {
+            setIsChangingRole(false);
+          }
+        };
+
 
   // =========================================
   // DELETE USER
@@ -145,6 +203,7 @@ function UserActions({ user, onEdit, onUsersChange }) {
       icon: isAdmin ? "fa-solid fa-user" : "fa-solid fa-shield-halved",
 
       onClick: handleToggleRole,
+      disabled: isChangingRole || isDeleting,
 
       color: `
         bg-emerald-500/10
@@ -218,7 +277,123 @@ function UserActions({ user, onEdit, onUsersChange }) {
             `}
           />
         </button>
+
       ))}
+
+      {/* Change User Role Confirmation Modal */}
+
+      {showRoleModal && createPortal(
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby={`role-title-${userId}`}
+            className="relative w-full max-w-md rounded-3xl border border-(--nc-border-color) bg-(--nc-surface) p-8 text-(--nc-text-primary) shadow-2xl"
+          >
+
+            {/* Close Button */}
+
+            <button
+              type="button"
+              disabled={isChangingRole}
+              onClick={() => setShowRoleModal(false)}
+              aria-label="Close"
+              className="absolute right-5 top-5 text-xl text-(--nc-text-secondary) hover:text-(--nc-primary) disabled:opacity-50"
+            >
+              <i className="fa-solid fa-xmark" />
+            </button>
+
+            {/* Icon */}
+
+            <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-(--nc-primary)/10 text-(--nc-primary)">
+              <i className="fa-solid fa-shield-halved text-4xl" />
+            </div>
+
+            {/* Title */}
+
+            <h2
+              id={`role-title-${userId}`}
+              className="text-center text-2xl font-bold"
+            >
+              Change User Role?
+            </h2>
+
+            <p className="mt-3 text-center text-sm leading-6 text-(--nc-text-secondary)">
+              Are you sure you want to change this user's permissions?
+            </p>
+
+            {/* User Information */}
+
+            <div className="mt-5 rounded-xl border border-(--nc-border-color) bg-(--nc-hover-bg) p-4">
+
+              <p className="text-center font-semibold">
+                {username}
+              </p>
+
+              <p className="mt-1 break-all text-center text-xs text-(--nc-text-secondary)">
+                {user.email}
+              </p>
+
+              <div className="mt-4 flex items-center justify-center gap-4">
+
+                <span className="rounded-full bg-slate-500/10 px-4 py-2 text-xs font-semibold text-(--nc-text-secondary)">
+                  {isAdmin ? "Admin" : "Customer"}
+                </span>
+
+                <i className="fa-solid fa-arrow-right text-(--nc-text-secondary)" />
+
+                <span className="rounded-full bg-emerald-500/10 px-4 py-2 text-xs font-semibold text-emerald-500">
+                  {isAdmin ? "Customer" : "Admin"}
+                </span>
+
+              </div>
+            </div>
+
+            {/* Security Warning */}
+
+            <p className="mt-4 text-center text-xs text-(--nc-text-secondary)">
+              {isAdmin
+                ? "This user will lose administrator access."
+                : "This user will gain administrator access."}
+            </p>
+
+            {/* Action Buttons */}
+
+            <div className="mt-7 grid grid-cols-2 gap-3">
+
+              <button
+                type="button"
+                autoFocus
+                disabled={isChangingRole}
+                onClick={() => setShowRoleModal(false)}
+                className="rounded-xl border border-[#BDD0DD] bg-(--nc-input-bg) px-4 py-3 text-sm font-semibold transition hover:bg-(--nc-hover-bg) disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                disabled={isChangingRole}
+                onClick={confirmRoleChange}
+                className="flex items-center justify-center gap-2 rounded-xl bg-(--nc-primary) px-4 py-3 text-sm font-semibold text-(--nc-button-text) transition hover:bg-(--nc-primary-light) disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isChangingRole ? (
+                  <>
+                    <i className="fa-solid fa-spinner fa-spin" />
+                    Updating...
+                  </>
+                ) : (
+                  "Confirm"
+                )}
+              </button>
+
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
     </div>
   );
 }
