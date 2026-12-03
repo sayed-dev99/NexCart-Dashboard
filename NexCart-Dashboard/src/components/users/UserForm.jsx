@@ -8,6 +8,7 @@ const emptyForm = {
   email: "",
   password: "",
   phone: "",
+  role: "customer",
 };
 
 function UserForm({ user, onSaved, onCancel }) {
@@ -22,12 +23,13 @@ function UserForm({ user, onSaved, onCancel }) {
 
   useEffect(() => {
     if (user) {
-      setFormData({
-        username: user.username || user.name || "",
-        email: user.email || "",
-        password: "",
-        phone: user.phone || "",
-      });
+    setFormData({
+      username: user.username || user.name || "",
+      email: user.email || "",
+      password: "",
+      phone: user.phone || "",
+      role: user.role || "customer",
+    });
     } else {
       setFormData({ ...emptyForm });
     }
@@ -86,14 +88,31 @@ function UserForm({ user, onSaved, onCancel }) {
 
         toast.success("User information updated successfully!");
       } else {
-        await createUser({
-          username,
-          email,
-          password,
-          phone,
-        });
+      const response = await createUser({
+        username,
+        email,
+        password,
+        phone,
+        role: formData.role,
+      });
 
+      const createdUser =
+        response?.user ??
+        response?.data?.user ??
+        response?.data ??
+        response;
+
+      if (formData.role === "admin") {
+        if (createdUser?.role === "admin") {
+          toast.success("New administrator created successfully!");
+        } else {
+          toast.warning(
+            "User created, but administrator access could not be confirmed."
+          );
+        }
+      } else {
         toast.success("New user created successfully!");
+      }
       }
 
       // Refresh the parent list after the API operation succeeds.
@@ -279,6 +298,63 @@ function UserForm({ user, onSaved, onCancel }) {
             className={inputClass}
           />
         </div>
+
+
+
+        {/* User Role */}
+        {!isEditing && (
+          <div className="sm:col-span-2">
+
+            <label
+              htmlFor="user-role"
+              className={labelClass}
+            >
+              User Role *
+            </label>
+
+            <select
+              id="user-role"
+              name="role"
+              value={formData.role}
+              onChange={handleChange}
+              disabled={isSubmitting}
+              className={`${inputClass} cursor-pointer`}
+              required
+            >
+              <option value="customer">
+                Customer
+              </option>
+
+              <option value="admin">
+                Administrator
+              </option>
+            </select>
+
+            {formData.role === "admin" && (
+              <div className="mt-3 flex items-center gap-3 rounded-xl border border-(--nc-primary)/20 bg-(--nc-primary)/10 p-4">
+
+                <i className="fa-solid fa-shield-halved text-xl text-(--nc-primary)" />
+
+                <div>
+                  <p className="text-sm font-semibold text-(--nc-text-primary)">
+                    Administrator Access
+                  </p>
+
+                  <p className="mt-1 text-xs text-(--nc-text-secondary)">
+                    This user will have access to the
+                    admin dashboard and store management.
+                  </p>
+                </div>
+
+              </div>
+            )}
+
+          </div>
+        )}
+
+
+
+
       </div>
 
       {/* API information */}
@@ -335,9 +411,12 @@ function UserForm({ user, onSaved, onCancel }) {
                   isEditing ? "fa-floppy-disk" : "fa-user-plus"
                 } mr-2`}
               />
-              {isEditing ? "Save Changes" : "Create User"}
-            </>
-          )}
+            {isEditing
+              ? "Save Changes"
+              : formData.role === "admin"
+                ? "Create Admin"
+                : "Create User"}            </>
+              )}
         </button>
       </div>
     </form>
