@@ -19,6 +19,8 @@ const [isDeleting, setIsDeleting] = useState(false);
 const [showUserDetails, setShowUserDetails] = useState(false);
 const [isChangingRole, setIsChangingRole] = useState(false);
 const [showRoleModal, setShowRoleModal] = useState(false);
+const [showDeleteModal, setShowDeleteModal] = useState(false);
+
 
   const userId = user?._id ?? user?.id;
   const username = user?.username || user?.name || "this user";
@@ -121,62 +123,81 @@ const [showRoleModal, setShowRoleModal] = useState(false);
         };
 
 
-  // =========================================
-  // DELETE USER
-  // =========================================
 
-  const handleDelete = async () => {
-    if (!userId) {
-      toast.error("Unable to delete user: User ID is missing.");
-      return;
-    }
+  
+// =========================================
+// DELETE USER
+// =========================================
 
-    const confirmed = window.confirm(
-      `Are you sure you want to permanently delete ${username}?`,
-    );
+const handleDelete = () => {
+  if (!userId) {
+    toast.error("Unable to delete user: User ID is missing.");
+    return;
+  }
 
-    if (!confirmed || isDeleting) return;
+  if (isDeleting || isChangingRole) return;
 
-    setIsDeleting(true);
+  setShowDeleteModal(true);
+};
 
-    const loadingToast = toast.loading(`Deleting ${username}...`, {
+const confirmDelete = async () => {
+  if (!userId || isDeleting || isChangingRole) return;
+
+  setIsDeleting(true);
+
+  const loadingToast = toast.loading(
+    `Deleting ${username}...`,
+    {
       position: "top-right",
+    }
+  );
+
+  try {
+    await deleteUserApi(userId);
+
+    setShowDeleteModal(false);
+
+    toast.update(loadingToast, {
+      render: `${username} has been deleted successfully!`,
+      type: "success",
+      isLoading: false,
+      autoClose: 3500,
+      closeButton: true,
     });
 
     try {
-      // Delete user through the real API.
-      await deleteUserApi(userId);
-
-      // Refresh the table from the backend.
       await refreshUsers();
-
-      toast.update(loadingToast, {
-        render: `${username} has been deleted successfully!`,
-        type: "success",
-        isLoading: false,
-        autoClose: 3500,
-        closeButton: true,
-      });
-    } catch (error) {
-      console.error("Delete user failed:", error);
-
-      const message =
-        error.response?.data?.message ||
-        error.response?.data?.error ||
-        error.message ||
-        "Something went wrong while deleting this user.";
-
-      toast.update(loadingToast, {
-        render: `Failed to delete ${username}: ${message}`,
-        type: "error",
-        isLoading: false,
-        autoClose: 5000,
-        closeButton: true,
-      });
-    } finally {
-      setIsDeleting(false);
+    } catch {
+      toast.warning(
+        "User deleted successfully, but the list could not be refreshed. Please refresh the page."
+      );
     }
-  };
+
+  } catch (error) {
+    console.error("Delete user failed:", error);
+
+    const message =
+      error.response?.data?.message ||
+      error.response?.data?.error ||
+      error.message ||
+      "Something went wrong while deleting this user.";
+
+    toast.update(loadingToast, {
+      render: `Failed to delete ${username}: ${message}`,
+      type: "error",
+      isLoading: false,
+      autoClose: 5000,
+      closeButton: true,
+    });
+
+  } finally {
+    setIsDeleting(false);
+  }
+};
+
+
+
+
 
   // =========================================
   // ACTION BUTTONS
@@ -240,7 +261,7 @@ const [showRoleModal, setShowRoleModal] = useState(false);
         ? "fa-solid fa-spinner fa-spin"
         : "fa-regular fa-trash-can",
       onClick: handleDelete,
-      disabled: isDeleting,
+      disabled: isDeleting || isChangingRole,
 
       color: `
         bg-rose-500/10
@@ -411,6 +432,120 @@ const [showRoleModal, setShowRoleModal] = useState(false);
         </div>,
         document.body
       )}
+
+
+
+
+{/* Delete User Confirmation Modal */}
+
+{showDeleteModal && createPortal(
+  <div
+    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+  >
+    <div
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby={`delete-title-${userId}`}
+      aria-describedby={`delete-description-${userId}`}
+      className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-(--nc-border-color) bg-(--nc-surface) p-6 text-(--nc-text-primary) shadow-2xl sm:p-8"
+    >
+
+      {/* Close Button */}
+
+      <button
+        type="button"
+        disabled={isDeleting}
+        onClick={() => setShowDeleteModal(false)}
+        aria-label="Close"
+        className="absolute right-5 top-5 text-xl text-(--nc-text-secondary) transition hover:text-rose-500 disabled:opacity-50"
+      >
+        <i className="fa-solid fa-xmark" />
+      </button>
+
+      {/* Delete Icon */}
+
+      <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-rose-500/10 text-rose-500">
+        <i className="fa-solid fa-trash-can text-4xl" />
+      </div>
+
+      {/* Title */}
+
+      <h2
+        id={`delete-title-${userId}`}
+        className="text-center text-2xl font-bold"
+      >
+        Delete User?
+      </h2>
+
+      <p
+        id={`delete-description-${userId}`}
+        className="mt-3 text-center text-sm leading-6 text-(--nc-text-secondary)"
+      >
+        Are you sure you want to permanently delete this user?
+      </p>
+
+      {/* User Information */}
+
+      <div className="mt-5 rounded-xl border border-(--nc-border-color) bg-(--nc-hover-bg) p-4">
+
+        <p className="break-words text-center font-semibold">
+          {username}
+        </p>
+
+        <p className="mt-1 break-all text-center text-xs text-(--nc-text-secondary)">
+          {user.email || "No email provided"}
+        </p>
+
+      </div>
+
+      {/* Warning */}
+
+      <div className="mt-4 flex items-center justify-center gap-2 text-rose-500">
+
+        <i className="fa-solid fa-triangle-exclamation text-xs" />
+
+        <p className="text-xs font-medium">
+          This action cannot be undone.
+        </p>
+
+      </div>
+
+      {/* Action Buttons */}
+
+      <div className="mt-7 grid grid-cols-2 gap-3">
+
+        <button
+          type="button"
+          autoFocus
+          disabled={isDeleting}
+          onClick={() => setShowDeleteModal(false)}
+          className="rounded-xl border border-(--nc-input-border) bg-(--nc-input-bg) px-4 py-3 text-sm font-semibold transition hover:bg-(--nc-hover-bg) disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          disabled={isDeleting}
+          onClick={confirmDelete}
+          className="flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isDeleting ? (
+            <>
+              <i className="fa-solid fa-spinner fa-spin" />
+              Deleting...
+            </>
+          ) : (
+            "Delete User"
+          )}
+        </button>
+
+      </div>
+    </div>
+  </div>,
+  document.body
+)}
+
 
       {/* User Details Modal */}
 
