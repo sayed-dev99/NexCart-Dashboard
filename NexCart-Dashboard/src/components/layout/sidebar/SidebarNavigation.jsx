@@ -84,13 +84,17 @@ function SidebarNavigation({ closeSidebar }) {
       {navigationGroups.map((group) => (
         <section key={group.number} className="mb-7 last:mb-2">
           <div className="mb-3 flex items-center gap-2.5 px-2">
-            <span className="text-[9px] font-black tracking-widest text-(--nc-primary)">
-              {group.number}
-            </span>
 
-            <h2 className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-(--nc-text-secondary)">
-              {group.label}
-            </h2>
+
+        <span className="text-[12px] font-black tracking-widest text-(--nc-primary)">
+          {group.number}
+        </span>
+
+        <h2 className="text-[13px] font-extrabold uppercase tracking-[0.18em] text-[#036B85]">
+          {group.label}
+        </h2>
+
+
 
             <span className="h-px flex-1 bg-gradient-to-r from-(--nc-border-color) to-transparent" />
           </div>
