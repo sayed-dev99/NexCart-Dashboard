@@ -9,7 +9,10 @@
   "devDependencies": {
     "vite": "^8.3.5"
   },
-  "scripts": {
-    "dev": "vite"
-  }
+"scripts": {
+  "dev": "npm --prefix ./NexCart-Dashboard run dev",
+  "build": "npm --prefix ./NexCart-Dashboard run build",
+  "lint": "npm --prefix ./NexCart-Dashboard run lint",
+  "preview": "npm --prefix ./NexCart-Dashboard run preview"
+}
 }
