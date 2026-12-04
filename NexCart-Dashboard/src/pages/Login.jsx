@@ -182,7 +182,7 @@ function Login() {
                   Email Address
                 </label>
 
-                <div className="mt-2 flex items-center bg-(--nc-input-bg) border border-[#285776] rounded-xl px-4 transition-colors focus-within:border-(--nc-primary)">
+                <div className="mt-2 flex items-center bg-(--nc-input-bg) border border-[#8195A8] rounded-xl px-4 transition-all duration-200 hover:!border-[#00B8DB] focus-within:!border-[#00B8DB] focus-within:ring-1 focus-within:ring-[#00B8DB]">
                   <Mail
                     className="shrink-0 text-(--nc-primary)"
                     size={18}
@@ -205,7 +205,8 @@ function Login() {
                   },
                   onChange: () => setError(""),
                 })}
-                className="w-full min-w-0 bg-transparent py-4 px-3 text-(--nc-input-text) placeholder:text-(--nc-input-placeholder) outline-none"
+                className="w-full min-w-0 bg-transparent py-4 px-3 text-(--nc-input-text) placeholder:text-(--nc-input-placeholder) outline-none focus:outline-none focus-visible:outline-none"
+                    style={{ outline: "none", outlineOffset: 0 }}
               />
 
                 </div>
@@ -235,7 +236,7 @@ function Login() {
                   </button>
                 </div>
 
-                <div className="mt-2 flex items-center bg-(--nc-input-bg) border border-[#285776] rounded-xl px-4 transition-colors focus-within:border-(--nc-primary)">
+                <div className="mt-2 flex items-center bg-(--nc-input-bg) border border-[#8195A8] rounded-xl px-4 transition-all duration-200 hover:!border-[#00B8DB] focus-within:!border-[#00B8DB] focus-within:ring-1 focus-within:ring-[#00B8DB]">
                   <Lock
                     className="shrink-0 text-(--nc-primary)"
                     size={18}
@@ -253,7 +254,8 @@ function Login() {
                       required: "Please enter your password.",
                       onChange: () => setError(""),
                     })}
-                    className="w-full min-w-0 bg-transparent py-4 px-3 text-(--nc-input-text) placeholder:text-(--nc-input-placeholder) outline-none"
+                    className="w-full min-w-0 bg-transparent py-4 px-3 text-(--nc-input-text) placeholder:text-(--nc-input-placeholder) outline-none focus:outline-none focus-visible:outline-none"
+                    style={{ outline: "none", outlineOffset: 0 }}
                   />
 
 
